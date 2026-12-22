@@ -1,0 +1,9 @@
+:HL["/portugues/_next/static/chunks/2wpr2gjlnu-fz.css","style"]
+:HL["/portugues/_next/static/media/996b4d9a15bee5b0-s.p.0kf5m0zv7sxld.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/portugues/_next/static/media/9d760601823f9ac2-s.p.0ongx-zmnmtio.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/portugues/_next/static/media/d2227dca8209ee8a-s.p.2f30kk_ogn2zg.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/portugues/_next/static/media/d8e345c31c2fdef7-s.p.1oulac2_j1p2s.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/portugues/_next/static/media/e683b1ee568be024-s.p.0sv86lbjkn8rn.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/portugues/_next/static/media/fe44c0583fa494d6-s.p.316bf-l4oknsd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"6x9q_gB9P5IcNn6Emgx6Y","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

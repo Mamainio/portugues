@@ -1,5 +1,4 @@
 'use client';
-import { motion } from 'framer-motion';
 import { Check, Flame, Gem, Lock, Music, RotateCcw, Settings, Star } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { lessons, units, upcomingUnits } from '@/data/lessons';
@@ -10,9 +9,9 @@ import type { Unit } from '@/types';
 import { buzz } from '@/utils/haptics';
 import { shout } from '@/utils/slang';
 import Beach, { Net } from './Beach';
-import Coach from './Coach';
+import Coach, { Ball } from './Coach';
 import { AudioSheet, BackupSheet, SettingsSheet, TripSheet } from './Sheets';
-import { go, useMusic, useVoices } from './hooks';
+import { go, useMusic } from './hooks';
 import { Pt } from './ui';
 
 const STEP = 124, TOP = 34, WIDTH = 360, SWING = 60;
@@ -108,10 +107,9 @@ function UnitBlock({ unit, nextId, hasReview }: { unit: Unit; nextId?: string; h
                   <Icon size={32} strokeWidth={done ? 4 : 2.5} className={next ? 'fill-current' : ''} aria-hidden />
                 </button>
                 {next && (
-                  <motion.p aria-hidden dir="rtl" animate={{ y: [0, -6, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                    className="pointer-events-none absolute -top-14 left-1/2 z-2 -ml-14 w-28 rounded-xl border-2 border-[#dccba0] bg-shell py-1.5 text-center text-lg font-bold text-[#0b6a93] after:absolute after:-bottom-[8px] after:left-1/2 after:-ml-[7px] after:size-3.5 after:rotate-45 after:border-r-2 after:border-b-2 after:border-[#dccba0] after:bg-shell">
-                    {i === 0 && !finished ? 'מתחילים!' : 'קדימה!'}
-                  </motion.p>
+                  <span aria-hidden className="pointer-events-none absolute -top-12 left-1/2 z-2 -ml-5 size-10">
+                    <svg viewBox="0 0 40 40" className="path-ball size-full"><Ball x={20} y={20} r={18} /></svg>
+                  </span>
                 )}
               </div>
               <p dir="rtl" aria-hidden className={`absolute w-30 -translate-y-1/2 text-lg leading-tight ${next ? 'font-bold' : 'font-medium'} ${open ? 'text-basalt' : 'text-stone'} ${onRight ? 'text-left' : 'text-right'}`}
@@ -130,14 +128,12 @@ export default function LearningPath() {
   const tripDate = useProgress(s => s.tripDate);
   const [sheet, setSheet] = useState<'settings' | 'audio' | 'backup' | 'trip' | null>(null);
   const { music, setMusic } = useProgress();
-  const { status } = useVoices();
   useMusic(sheet !== 'audio'); // the voice check needs quiet
   const today = dayKey();
   const streak = currentStreak(progress, today);
   const due = dueIds(progress.reviews, today).length;
   const nextId = lessons.find(l => !progress.completed[l.id])?.id;
   const coachUnit = units.find(u => u.lessons.some(l => l.id === nextId)) ?? units[0];
-  const audioOk = status === 'brazil' || status === 'loading';
   const close = () => setSheet(null);
   return (
     <main className="relative mx-auto min-h-dvh max-w-lg pb-[max(2rem,env(safe-area-inset-bottom))]">
@@ -154,9 +150,8 @@ export default function LearningPath() {
           <span className={`grid size-9 place-items-center rounded-full ${music ? 'bg-aqua text-basalt' : ''}`}><Music size={22} aria-hidden /></span>
           {!music && <span aria-hidden className="absolute h-[2.5px] w-7 -rotate-45 rounded bg-stone" />}
         </button>
-        <button type="button" className="relative grid h-11 w-9 min-[460px]:w-11 shrink-0 place-items-center rounded-full text-stone" onClick={() => setSheet('settings')} aria-label={audioOk ? 'הגדרות' : 'הגדרות, יש בעיה בקול'}>
+        <button type="button" className="relative grid h-11 w-9 min-[460px]:w-11 shrink-0 place-items-center rounded-full text-stone" onClick={() => setSheet('settings')} aria-label="הגדרות">
           <Settings size={25} aria-hidden />
-          {!audioOk && <span className="absolute end-1 top-1 size-3.5 rounded-full border-2 border-sky bg-guava" />}
         </button>
       </div>
       {due > 0 && (
@@ -176,7 +171,7 @@ export default function LearningPath() {
         <h2 className="font-poster text-4xl">{nextId ? 'היחידות הבאות' : 'סיימת את כל השיעורים שיש כרגע'}</h2>
         <p className="mt-1 text-stone">עדיין בהכנה: {upcomingUnits.join(', ')}.</p>
       </section>
-      {sheet === 'settings' && <SettingsSheet onClose={close} onOpen={setSheet} audioOk={audioOk} />}
+      {sheet === 'settings' && <SettingsSheet onClose={close} onOpen={setSheet} />}
       {sheet === 'audio' && <AudioSheet onClose={close} />}
       {sheet === 'trip' && <TripSheet onClose={close} />}
       {sheet === 'backup' && <BackupSheet onClose={close} />}

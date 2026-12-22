@@ -18,13 +18,17 @@ export interface Unit { id: string; title: string; titlePt: string; color: UnitC
 interface ExerciseBase { id: string; phrase: Phrase }
 export interface ChoiceExercise extends ExerciseBase { type: 'choice'; direction: 'pt-he' | 'he-pt'; options: string[] }
 export interface BuildExercise extends ExerciseBase { type: 'build'; bank: string[] }
-export interface ListenExercise extends ExerciseBase { type: 'listen'; mode: 'type' | 'build'; bank: string[] }
+/** Answered by tapping only: the app never asks for typed Portuguese. */
+export type ListenExercise = ExerciseBase & { type: 'listen' } & ({ mode: 'choice'; options: string[] } | { mode: 'build'; bank: string[] });
 /** Said aloud and rated by the learner: 'good' or 'again'. */
 export interface SpeakExercise extends ExerciseBase { type: 'speak' }
 export type Exercise = SpeakExercise | ChoiceExercise | BuildExercise | ListenExercise;
 
 /** SM-2 memory state of one phrase. Dates are local YYYY-MM-DD strings. */
 export interface ReviewState { ease: number; interval: number; reps: number; due: string }
+
+/** Personal choices that travel in the backup file together with the progress. */
+export interface Settings { tripDate: string | null; music: boolean; slang: boolean }
 
 export interface Progress {
   xp: number;

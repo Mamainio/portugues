@@ -54,6 +54,10 @@ button:disabled { cursor: default; }
 .coach-bounce { animation: bounce-ball .42s cubic-bezier(.2, .6, .4, 1) 8 alternate; }
 .coach-jump { animation: jump .36s cubic-bezier(.2, .6, .4, 1) 8 alternate; }
 @media (prefers-reduced-motion: reduce) { .coach-wag, .coach-bounce, .coach-jump { animation: none; } }
+/* The ball above the next lesson: it slows at the top and squashes a little when it lands. */
+@keyframes path-ball { 0%, 100% { transform: translateY(8px) scale(1.08, .9); animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 12% { transform: translateY(4px) scale(1); } 50% { transform: translateY(-16px) rotate(70deg); animation-timing-function: cubic-bezier(.6, 0, .8, .3); } 90% { transform: translateY(5px) rotate(130deg); } }
+.path-ball { animation: path-ball 1.1s infinite; }
+@media (prefers-reduced-motion: reduce) { .path-ball { animation: none; } }
 /* Rings that spread from the microphone while it listens. */
 @keyframes spread { from { transform: scale(1); opacity: .55; } to { transform: scale(1.75); opacity: 0; } }
 @utility spread { animation: spread 1.8s ease-out infinite; }

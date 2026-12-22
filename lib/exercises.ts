@@ -33,16 +33,16 @@ function wordBank(phrase: Phrase, pool: Phrase[], random: Random): string[] {
 
 export function makeExercise(phrase: Phrase, kind: Kind, pool: Phrase[], random: Random, id: string): Exercise {
   const length = toTiles(phrase.pt).length;
+  const options = (side: 'pt' | 'he') => shuffle([phrase, ...distractors(phrase, pool, 3, random)].map(p => p[side]), random);
   if (kind === 'speak') return { id, phrase, type: 'speak' };
   if (kind === 'listen') {
     return length <= 2
-      ? { id, phrase, type: 'listen', mode: 'type', bank: [] }
+      ? { id, phrase, type: 'listen', mode: 'choice', options: options('pt') }
       : { id, phrase, type: 'listen', mode: 'build', bank: wordBank(phrase, pool, random) };
   }
   if (kind === 'produce' && length >= 2) return { id, phrase, type: 'build', bank: wordBank(phrase, pool, random) };
   const direction = kind === 'read' ? 'pt-he' : 'he-pt';
-  const side = direction === 'pt-he' ? 'he' : 'pt';
-  return { id, phrase, type: 'choice', direction, options: shuffle([phrase, ...distractors(phrase, pool, 3, random)].map(p => p[side]), random) };
+  return { id, phrase, type: 'choice', direction, options: options(direction === 'pt-he' ? 'he' : 'pt') };
 }
 
 /** Eight questions (every phrase once, then harder repeats or due reviews), and then two phrases to say aloud. */

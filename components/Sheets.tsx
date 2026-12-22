@@ -1,21 +1,15 @@
 'use client';
-import { CalendarDays, MessageCircle, ChevronLeft, Download, Save, Upload, Volume2 } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { exportBackup, parseBackup } from '@/lib/progress';
+import { CalendarDays, CloudDownload, CircleCheck, MessageCircle, ChevronLeft, Download, Save, Upload, Volume2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { SAMPLE } from '@/data/slang';
+import { exportBackup, parseBackup, type Backup } from '@/lib/progress';
 import { dayKey } from '@/lib/srs';
 import { useProgress } from '@/store/progress';
 import type { Progress } from '@/types';
-import { isBrazilian, pickVoice, portugueseVoices, type AudioStatus } from '@/utils/tts';
+import { offlineState, type OfflineState } from '@/utils/offline';
+import { isBrazilian, pickVoice, portugueseVoices } from '@/utils/tts';
 import { useSpeech, useVoices } from './hooks';
 import { Button, Pt, Sheet, SpeakButton } from './ui';
-
-const SAMPLE = 'Oi, tudo bem? Eu quero um pão de queijo.';
-const STATUS: Record<AudioStatus, string> = {
-  loading: 'בודק אילו קולות יש במכשיר.',
-  brazil: 'נמצא קול ברזילאי. לחצו להשמעה ובדקו שהוא ברור.',
-  portugal: 'נמצא רק קול של פורטוגל. ההגייה שונה מברזיל, אז כדאי להוריד קול ברזילאי.',
-  none: 'אין במכשיר קול בפורטוגזית. בלי קול, שאלות ההאזנה לא יעבדו.',
-};
 
 export function AudioSheet({ onClose }: { onClose: () => void }) {
   const { voices, status } = useVoices();
@@ -24,22 +18,24 @@ export function AudioSheet({ onClose }: { onClose: () => void }) {
   const list = portugueseVoices(voices);
   return (
     <Sheet title="בדיקת שמע" onClose={onClose}>
-      <p role="status">{STATUS[status]}</p>
+      <p>כל המשפטים מוקלטים בקול ברזילאי טבעי, ונשמרים במכשיר לשימוש בלי אינטרנט.</p>
       <div dir="ltr" className="my-5 flex items-center gap-3">
         <SpeakButton active={playing === 'normal'} onClick={() => say(SAMPLE)} />
         <SpeakButton slow active={playing === 'slow'} onClick={() => say(SAMPLE, true)} />
         <Pt className="text-lg">{SAMPLE}</Pt>
       </div>
-      {failed && <p role="alert" className="mb-4 font-medium text-guava">ההשמעה נכשלה. בדקו את עוצמת הקול ונסו קול אחר.</p>}
+      {failed && <p role="alert" className="mb-4 font-medium text-guava">ההשמעה נכשלה. בדקו את עוצמת הקול ונסו שוב.</p>}
+      <h3 className="text-lg font-semibold">קול גיבוי</h3>
+      <p className="mb-3 text-stone">{status === 'brazil' || status === 'loading' ? 'אם הקלטה לא נטענת, קול המכשיר מקריא במקומה.' : 'אם הקלטה לא נטענת, אין במכשיר קול ברזילאי שיחליף אותה. לא חובה להוריד.'}</p>
       {list.length > 1 && (
         <label className="mb-5 block">
-          <span className="mb-1 block font-medium">קול</span>
+          <span className="sr-only">קול גיבוי</span>
           <select dir="ltr" value={pickVoice(voices, voice)?.voiceURI} onChange={e => setVoice(e.target.value)} className="h-12 w-full rounded-xl bg-foam px-3">
             {list.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name}{isBrazilian(v) ? '' : ' (Portugal)'}</option>)}
           </select>
         </label>
       )}
-      <details open={status === 'none' || status === 'portugal'} className="text-stone">
+      <details className="text-stone">
         <summary className="cursor-pointer font-medium text-basalt">איך מורידים קול ברזילאי</summary>
         <ul className="mt-2 list-disc space-y-2 ps-5">
           <li>אייפון ואייפד: הגדרות, נגישות, תוכן מוקרא, קולות, פורטוגזית (ברזיל).</li>
@@ -52,21 +48,48 @@ export function AudioSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function SettingsSheet({ onClose, onOpen, audioOk }: { onClose: () => void; onOpen: (s: 'audio' | 'backup' | 'trip') => void; audioOk: boolean }) {
+/** Tells the learner whether the app is ready for a flight. Checks again while voices are still arriving. */
+function OfflineStatus() {
+  const [state, setState] = useState<OfflineState | null>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined, closed = false;
+    const look = async () => {
+      const s = await offlineState();
+      if (closed) return;
+      setState(s);
+      if (s.kind === 'saving') timer = setTimeout(look, 1000);
+    };
+    void look();
+    return () => { closed = true; clearTimeout(timer); };
+  }, []);
+  const ready = state?.kind === 'ready';
+  const Icon = ready ? CircleCheck : CloudDownload;
+  const text = !state ? 'בודק מה שמור במכשיר' : state.kind === 'ready' ? 'הכול שמור במכשיר, כולל הקולות.' : state.kind === 'unsupported' ? 'הדפדפן הזה לא שומר את האפליקציה במכשיר.'
+    : `נשמרו ${state.saved} מתוך ${state.total} קולות. צריך אינטרנט, והאפליקציה פתוחה.`;
+  return (
+    <p role="status" className={`mb-2 flex items-center gap-4 rounded-2xl px-4 py-3 ${ready ? 'bg-[#dcf7c2]' : 'bg-foam'}`}>
+      <Icon size={24} className="shrink-0" aria-hidden />
+      <span><span className="block text-lg font-semibold">{ready ? 'מוכן לטיסה' : 'עוד לא מוכן לטיסה'}</span>{text}</span>
+    </p>
+  );
+}
+
+export function SettingsSheet({ onClose, onOpen }: { onClose: () => void; onOpen: (s: 'audio' | 'backup' | 'trip') => void }) {
   const rows = [
-    { id: 'audio', Icon: Volume2, title: 'בדיקת שמע', text: audioOk ? 'השמעה ובחירת קול' : 'חסר קול ברזילאי במכשיר' },
+    { id: 'audio', Icon: Volume2, title: 'בדיקת שמע', text: 'השמעה וקול גיבוי' },
     { id: 'trip', Icon: CalendarDays, title: 'תאריך ההגעה לריו', text: 'המונה שבראש המסך' },
     { id: 'backup', Icon: Save, title: 'גיבוי ושחזור', text: 'שמירת ההתקדמות לקובץ' },
   ] as const;
   const { slang, setSlang } = useProgress();
   return (
     <Sheet title="הגדרות" onClose={onClose}>
+      <OfflineStatus />
       <ul className="divide-y-2 divide-foam">
         {rows.map(({ id, Icon, title, text }) => (
           <li key={id}>
             <button type="button" onClick={() => onOpen(id)} className="flex min-h-16 w-full items-center gap-4 py-3 text-start">
               <Icon size={24} aria-hidden />
-              <span className="flex-1"><span className="block text-lg font-semibold">{title}</span><span className={id === 'audio' && !audioOk ? 'text-guava' : 'text-stone'}>{text}</span></span>
+              <span className="flex-1"><span className="block text-lg font-semibold">{title}</span><span className="text-stone">{text}</span></span>
               <ChevronLeft size={22} className="text-stone" aria-hidden />
             </button>
           </li>
@@ -89,7 +112,7 @@ export function TripSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="מתי מגיעים לריו?" onClose={onClose}>
       <label className="block">
-        <span className="mb-2 block">התאריך נשמר רק במכשיר הזה.</span>
+        <span className="mb-2 block">התאריך נשמר במכשיר הזה ובקובץ הגיבוי שלך.</span>
         <input type="date" value={value} onChange={e => setValue(e.target.value)} className="h-14 w-full rounded-xl bg-foam px-4 text-lg" />
       </label>
       <div className="mt-5 grid gap-3">
@@ -101,14 +124,14 @@ export function TripSheet({ onClose }: { onClose: () => void }) {
 }
 
 export function BackupSheet({ onClose }: { onClose: () => void }) {
-  const { progress, restore } = useProgress();
+  const { progress, tripDate, music, slang, restore } = useProgress();
   const input = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<Progress | null>(null);
+  const [pending, setPending] = useState<Backup | null>(null);
   const [message, setMessage] = useState('');
   const summary = (p: Progress) => `שיעורים שהושלמו: ${Object.keys(p.completed).length}, נקודות: ${p.xp}`;
 
   async function save() {
-    const file = new File([exportBackup(progress)], `portugues-${dayKey()}.json`, { type: 'application/json' });
+    const file = new File([exportBackup(progress, { tripDate, music, slang })], `portugues-${dayKey()}.json`, { type: 'application/json' });
     // On a phone the share sheet is the reliable way to get a file out of a home-screen app.
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); return; }
@@ -130,7 +153,7 @@ export function BackupSheet({ onClose }: { onClose: () => void }) {
       <p>ההתקדמות נשמרת רק במכשיר הזה: {summary(progress)}. כדי להעביר אותה למכשיר אחר, שומרים קובץ כאן וטוענים אותו שם.</p>
       {pending ? (
         <div className="mt-5 rounded-2xl bg-mist p-4">
-          <p className="mb-4">בקובץ יש {summary(pending)}. הטעינה תחליף את ההתקדמות שבמכשיר הזה.</p>
+          <p className="mb-4">בקובץ יש {summary(pending.progress)}{pending.settings.tripDate && ', וגם תאריך ההגעה לריו'}. הטעינה תחליף את ההתקדמות שבמכשיר הזה.</p>
           <div className="flex gap-3">
             <Button tone="bad" className="flex-1" onClick={() => { restore(pending); setPending(null); setMessage('ההתקדמות נטענה.'); }}>החלפה</Button>
             <Button tone="quiet" className="flex-1" onClick={() => setPending(null)}>ביטול</Button>

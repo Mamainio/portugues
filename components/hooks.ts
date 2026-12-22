@@ -3,7 +3,8 @@ import { startMusic, stopMusic } from '@/utils/music';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useProgress } from '@/store/progress';
 import { stopActiveRecording, stopPlayback } from '@/utils/recorder';
-import { audioStatus, speak, stopSpeaking, watchVoices } from '@/utils/tts';
+import { audioStatus, watchVoices } from '@/utils/tts';
+import { speak, stopSpeaking } from '@/utils/voice';
 
 /** The screen lives in the URL hash, so the phone's back button works and one HTML file covers everything offline. */
 export function useHash(): string {

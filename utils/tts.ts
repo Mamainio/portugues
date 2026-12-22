@@ -1,4 +1,4 @@
-/** Portuguese speech from the browser itself (Web Speech API). No server, no key. */
+/** The browser's own Portuguese voice (Web Speech API). It is the backup for a recording that cannot play: see voice.ts. */
 type VoiceLike = Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'voiceURI'>;
 export type AudioStatus = 'loading' | 'brazil' | 'portugal' | 'none';
 
@@ -40,19 +40,17 @@ export function audioStatus(all: VoiceLike[], settled: boolean, preferred: strin
   return isBrazilian(v) ? 'brazil' : 'portugal';
 }
 
-interface Options { slow?: boolean; voice?: string | null; onEnd?: () => void; onError?: () => void;
-  /** A short word that is allowed to finish: later speech waits for it, and leaving a screen does not cut it. */
-  keep?: boolean }
+interface Options { slow?: boolean; voice?: string | null; onEnd?: () => void; onError?: () => void }
 
 /** Chrome on Mac goes silent until reload if speech is cancelled before it really started.
  *  So an interruption waits for the start, and only the newest request survives the wait. */
-const SETTLE = 60, START_LIMIT = 700, KEEP_LIMIT = 2500;
-interface Playing { utterance: SpeechSynthesisUtterance; ready: boolean; keep: boolean }
+const SETTLE = 60, START_LIMIT = 700;
+interface Playing { utterance: SpeechSynthesisUtterance; ready: boolean }
 let active: Playing | null = null; // the reference also stops early garbage collection
 let waiting: (() => void) | null = null;
 
 function interrupt(then: () => void) {
-  if (active && (!active.ready || active.keep)) { waiting = then; return; }
+  if (active && !active.ready) { waiting = then; return; }
   waiting = null;
   if (active || speechSynthesis.speaking) speechSynthesis.cancel();
   active = null;
@@ -65,14 +63,13 @@ function begin(text: string, opts: Options) {
   u.lang = voice ? voice.lang.replace('_', '-') : 'pt-BR';
   if (voice) u.voice = voice;
   u.rate = opts.slow ? 0.6 : 0.95;
-  const me: Playing = active = { utterance: u, ready: false, keep: !!opts.keep };
-  const release = opts.keep ? setTimeout(() => { me.keep = false; if (active === me && me.ready && waiting) interrupt(waiting); }, KEEP_LIMIT) : undefined;
+  const me: Playing = active = { utterance: u, ready: false };
   const flush = () => {
     if (active !== me || me.ready) return;
     me.ready = true;
     if (waiting) interrupt(waiting);
   };
-  const over = () => { clearTimeout(limit); clearTimeout(release); if (active === me) { active = null; const next = waiting; waiting = null; next?.(); } };
+  const over = () => { clearTimeout(limit); if (active === me) { active = null; const next = waiting; waiting = null; next?.(); } };
   const limit = setTimeout(flush, START_LIMIT); // some browsers never report the start
   u.onstart = () => setTimeout(flush, SETTLE);
   u.onend = () => { over(); opts.onEnd?.(); };
@@ -80,13 +77,10 @@ function begin(text: string, opts: Options) {
   speechSynthesis.speak(u);
 }
 
-export function speak(text: string, opts: Options = {}): void {
+export function speakWithBrowser(text: string, opts: Options = {}): void {
   if (!ttsSupported()) { opts.onError?.(); return; }
   // With nothing to interrupt this runs right away, inside the tap, as iPhones require.
   interrupt(() => begin(text, opts));
 }
 
-export const stopSpeaking = () => {
-  if (!ttsSupported()) return;
-  if (active?.keep) waiting = null; else interrupt(() => {});
-};
+export const stopBrowserVoice = () => { if (ttsSupported()) interrupt(() => {}); };

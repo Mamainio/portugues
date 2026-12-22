@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getPhrase } from '@/data/lessons';
 import { buildLesson, buildReview } from '@/lib/exercises';
 import { currentStreak } from '@/lib/progress';
-import { COMBO_FROM, isFinished, sessionXp, type Session } from '@/lib/session';
+import { COMBO_FROM, COMBO_HOT, isFinished, sessionXp, type Session } from '@/lib/session';
 import { dayKey } from '@/lib/srs';
 import { useProgress } from '@/store/progress';
 import { useSession, type Quiet } from '@/store/session';
@@ -13,7 +13,7 @@ import type { Lesson, Phrase } from '@/types';
 import { buzz } from '@/utils/haptics';
 import { shout } from '@/utils/slang';
 import { playFanfare, playFeedback } from '@/utils/sound';
-import Coach from './Coach';
+import Coach, { Ball } from './Coach';
 import Confetti from './Confetti';
 import Feedback from './Feedback';
 import ExerciseView from './ExerciseView';
@@ -140,7 +140,8 @@ export default function LessonRunner({ run }: { run: Run }) {
   const exit = () => { shout('leave', quiet.audio); go(''); };
   const leave = () => (intro || (session.passed === 0 && !session.missed.length) ? exit() : setLeaving(true));
   const flip = (what: Quiet) => { buzz(); setAnswer(''); toggleQuiet(what, run.pool); };
-  const onFire = session.combo >= COMBO_FROM;
+  const part = session.passed / session.total;
+  const heat = session.combo >= COMBO_HOT ? 'bg-grape' : session.combo >= COMBO_FROM ? 'bg-aqua' : 'bg-lime';
   const shake = verdict === 'wrong' && current?.type !== 'speak';
   const mode = (what: Quiet, label: string, On: typeof Mic, Off: typeof Mic) => {
     const Icon = quiet[what] ? Off : On;
@@ -156,10 +157,11 @@ export default function LessonRunner({ run }: { run: Run }) {
           <button type="button" onClick={leave} aria-label="יציאה מהשיעור" className="grid size-11 shrink-0 place-items-center rounded-full text-stone"><X size={28} strokeWidth={2.5} aria-hidden /></button>
           {!intro && (
             <>
-              <div role="progressbar" aria-label="התקדמות בשיעור" aria-valuemin={0} aria-valuemax={session.total} aria-valuenow={session.passed} className="me-1 h-5 flex-1 overflow-hidden rounded-full bg-[#ebe0c6]">
-                <motion.div className={`h-full rounded-full transition-colors duration-500 ${onFire ? 'bg-[#ffab00]' : 'bg-lime'}`} initial={false} animate={{ width: `${(session.passed / session.total) * 100}%` }} transition={{ type: 'spring', stiffness: 200, damping: 24 }}>
-                  <span aria-hidden className="block h-full px-2.5 pt-1"><span className="block h-1.5 rounded-full bg-white/40" /></span>
-                </motion.div>
+              <div role="progressbar" aria-label="התקדמות בשיעור" aria-valuemin={0} aria-valuemax={session.total} aria-valuenow={session.passed} className="me-1 h-5 flex-1 rounded-full bg-[#ebe0c6]">
+                {/* The ball rolls along at the end of the filled part. 14px is half its width, so it never leaves the bar. */}
+                <div className={`relative h-full rounded-full transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none ${heat}`} style={{ width: `calc(${part * 100}% + ${14 - 28 * part}px)` }}>
+                  <svg viewBox="0 0 32 32" aria-hidden className="absolute -end-3.5 top-1/2 -mt-3.5 size-7 transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: `rotate(${part * -720}deg)` }}><Ball x={16} y={16} r={14.5} /></svg>
+                </div>
               </div>
               {mode('audio', 'בלי שמע', Volume2, VolumeX)}
               {mode('speaking', 'בלי דיבור', Mic, MicOff)}
@@ -171,7 +173,7 @@ export default function LessonRunner({ run }: { run: Run }) {
         <>
           <div className={`${COLUMN} flex-1 px-5 pb-6`}>
             <motion.div key={`${turn}-${current.type}`} initial={{ opacity: 0, x: -32 }} animate={{ opacity: 1, x: shake ? [0, -9, 9, -6, 6, -2, 0] : 0 }} transition={{ duration: shake ? 0.4 : 0.22 }}>
-              <ExerciseView exercise={current} locked={!!verdict} silent={quiet.audio} onChange={setAnswer} onEnter={() => check(answer)} onSkip={flip} />
+              <ExerciseView exercise={current} locked={!!verdict} silent={quiet.audio} onChange={setAnswer} onSkip={flip} />
             </motion.div>
           </div>
           <div className="sticky bottom-0 z-10 overflow-hidden">

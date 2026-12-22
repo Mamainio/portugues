@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { emptyProgress, finishSession } from '@/lib/progress';
+import { emptyProgress, finishSession, type Backup } from '@/lib/progress';
 import type { Session } from '@/lib/session';
 import { dayKey } from '@/lib/srs';
 import type { Progress } from '@/types';
@@ -8,14 +8,14 @@ import type { Progress } from '@/types';
 interface ProgressStore {
   progress: Progress;
   voice: string | null;
-  /** Stays on this device: never in the code and not in the backup file. */
+  /** Kept on this device and in the learner's own backup file, never in the code. */
   tripDate: string | null;
   /** Background music on the home and summary screens. Off until asked for. */
   music: boolean;
   /** Beach words when moving between screens. */
   slang: boolean;
   finish: (session: Session, lessonId: string | null) => void;
-  restore: (progress: Progress) => void;
+  restore: (backup: Backup) => void;
   setVoice: (voiceURI: string) => void;
   setTripDate: (day: string | null) => void;
   setMusic: (on: boolean) => void;
@@ -31,7 +31,7 @@ export const useProgress = create<ProgressStore>()(persist(
     music: false,
     slang: true,
     finish: (session, lessonId) => set(s => ({ progress: finishSession(s.progress, session, lessonId, dayKey()) })),
-    restore: progress => set({ progress }),
+    restore: ({ progress, settings }) => set({ progress, ...settings }),
     setVoice: voice => set({ voice }),
     setTripDate: tripDate => set({ tripDate }),
     setMusic: music => set({ music }),

@@ -1,0 +1,538 @@
+{
+ "Oi": [
+  "0c983227ef41",
+  "1b21aebcc43e"
+ ],
+ "Tchau": [
+  "b354991ee3b1",
+  "ef491df7d0c3"
+ ],
+ "Bom dia": [
+  "fb61b19cd40c",
+  "f778bb098b5d"
+ ],
+ "Boa tarde": [
+  "727f1fea9dc0",
+  "efa6a935e235"
+ ],
+ "Boa noite": [
+  "acaa443d8381",
+  "677ba7055e11"
+ ],
+ "Tudo bem?": [
+  "e7885dfaf4e4",
+  "12f5667b1200"
+ ],
+ "Obrigado": [
+  "47774897a3fc",
+  "e4bd670eddaa"
+ ],
+ "Obrigada": [
+  "c3544f2836e3",
+  "d105f6e3833a"
+ ],
+ "Por favor": [
+  "4c57a8380db7",
+  "2c727f38b6bd"
+ ],
+ "De nada": [
+  "ef446c2a5366",
+  "bb7f36a45267"
+ ],
+ "Desculpa": [
+  "bfcd8ca17b80",
+  "5daa0527c195"
+ ],
+ "Com licença": [
+  "28536734bad8",
+  "c24d411d19b1"
+ ],
+ "Qual é o seu nome?": [
+  "471d1e06055b",
+  "c5fc4e68398f"
+ ],
+ "Meu nome é Dani": [
+  "0af5fd74c375",
+  "deda58683ba7"
+ ],
+ "E você?": [
+  "e8fc4352c26e",
+  "80ef6065eb2b"
+ ],
+ "Prazer!": [
+  "efa1ae57176e",
+  "07509037c378"
+ ],
+ "De onde você é?": [
+  "3e7d3ea56d2f",
+  "b874a42d33cf"
+ ],
+ "Eu sou de Israel": [
+  "480f7aba09d5",
+  "b7cca56cfbcf"
+ ],
+ "Não entendi": [
+  "040439ae8b0e",
+  "b156b49fd327"
+ ],
+ "Pode repetir, por favor?": [
+  "ec7efe9f2a30",
+  "74808cc1c887"
+ ],
+ "Mais devagar, por favor": [
+  "dcc751ba4439",
+  "4abba344fe41"
+ ],
+ "Você fala inglês?": [
+  "d5d69fac387c",
+  "6c0310737bee"
+ ],
+ "Eu não falo bem português": [
+  "353563b80b67",
+  "c7acd5e1a532"
+ ],
+ "Eu estou aprendendo português": [
+  "5e46eb20d237",
+  "e230adc45029"
+ ],
+ "E aí?": [
+  "80e3e043dc00",
+  "d7a1829a494d"
+ ],
+ "Beleza!": [
+  "f64f89ca9718",
+  "ec371e207878"
+ ],
+ "Valeu!": [
+  "e6168486efe7",
+  "2a6bc26c60fa"
+ ],
+ "Até mais!": [
+  "b0f07f126116",
+  "419bb56ff60f"
+ ],
+ "Tudo ótimo!": [
+  "2a8f76607ac8",
+  "bb47b7a2f297"
+ ],
+ "Muito legal!": [
+  "6c6658b41509",
+  "64977d5bf305"
+ ],
+ "Um café": [
+  "5b048d9fbb1a",
+  "d0672ea3e58a"
+ ],
+ "Uma água sem gás": [
+  "91ba30a97502",
+  "7e43d5d61eba"
+ ],
+ "Um suco de laranja": [
+  "815e324d275d",
+  "41ce6e1e4a0c"
+ ],
+ "Uma cerveja": [
+  "d3a751f9d476",
+  "bab955895dea"
+ ],
+ "Uma água de coco": [
+  "c91e51cc5927",
+  "cd3b60ea3bd1"
+ ],
+ "Uma caipirinha": [
+  "8081dc30ad64",
+  "d08b65a66eb7"
+ ],
+ "Frango": [
+  "0c23954bacbb",
+  "8c1b362bbcbb"
+ ],
+ "Arroz e feijão": [
+  "5ec95aede064",
+  "01181df4780b"
+ ],
+ "Pão de queijo": [
+  "be0ddd40843d",
+  "84db31a1026e"
+ ],
+ "Peixe": [
+  "24559c4aa69c",
+  "8dce83a02a1a"
+ ],
+ "Carne": [
+  "ced24065ae3f",
+  "4c0927c45822"
+ ],
+ "Salada": [
+  "2a8d07930a2a",
+  "a4f015326621"
+ ],
+ "O cardápio, por favor": [
+  "0fbed80713f0",
+  "ce646237f4a2"
+ ],
+ "Eu quero um café, por favor": [
+  "db41b9f85f62",
+  "40dbee65ecbc"
+ ],
+ "Eu queria um suco de laranja": [
+  "c81fe8a3e3db",
+  "0194a814b186"
+ ],
+ "Para mim, um açaí": [
+  "2eafcb606cc5",
+  "bb99ccd56320"
+ ],
+ "Mais uma cerveja, por favor": [
+  "14f671e0287a",
+  "c2d1d6b04e60"
+ ],
+ "É só isso": [
+  "fa05e5926160",
+  "9b3d1df545e0"
+ ],
+ "Sem gelo, por favor": [
+  "a06763074975",
+  "7086ebf59169"
+ ],
+ "Sem açúcar": [
+  "985e5c690342",
+  "e3fbe968097b"
+ ],
+ "Com queijo": [
+  "cec8d6d966f7",
+  "eab720f31560"
+ ],
+ "Eu não como carne": [
+  "9dc38f66d389",
+  "24979fd84bba"
+ ],
+ "É apimentado?": [
+  "1c76fea28b8e",
+  "84a8d9024e51"
+ ],
+ "Está uma delícia!": [
+  "ba85fb310595",
+  "e125a1eade06"
+ ],
+ "A conta, por favor": [
+  "fbe2a5a3295d",
+  "5b10e02b2e16"
+ ],
+ "Quanto custa?": [
+  "fcfa2a9d1192",
+  "174a3bde65d5"
+ ],
+ "Posso pagar com cartão?": [
+  "437c2d919224",
+  "320a8b80668b"
+ ],
+ "Quanto deu?": [
+  "35e0e91c18ce",
+  "46220082afe4"
+ ],
+ "O serviço está incluído?": [
+  "0a73908144a8",
+  "d20311afa4bd"
+ ],
+ "Onde fica o banheiro?": [
+  "0b61e53ae9f1",
+  "cee21c9f14ed"
+ ],
+ "Onde fica a praia?": [
+  "92f23b42b156",
+  "ff5f9f885ccd"
+ ],
+ "À direita": [
+  "2266a77308ea",
+  "dafb6736ff31"
+ ],
+ "À esquerda": [
+  "efa85bc6fe3e",
+  "1a1ac5c305e0"
+ ],
+ "Sempre em frente": [
+  "1265132b1e3c",
+  "5675819542c8"
+ ],
+ "É perto": [
+  "04a1c3e0f5c5",
+  "29fb422349e2"
+ ],
+ "É longe?": [
+  "2813c9507d97",
+  "7245b4f226f6"
+ ],
+ "Onde fica a estação de metrô?": [
+  "0d7e035a21a6",
+  "6a3bcd5e076f"
+ ],
+ "Uma passagem, por favor": [
+  "2c84bf41bd28",
+  "105651ef820a"
+ ],
+ "Este ônibus vai para Ipanema?": [
+  "e00d233cba9f",
+  "c44b4b22bb57"
+ ],
+ "Qual é o próximo ponto?": [
+  "be5def3b1824",
+  "6e775f081349"
+ ],
+ "Eu vou descer aqui": [
+  "60b2cb4eaa93",
+  "7c74e0d530a4"
+ ],
+ "Que horas sai o ônibus?": [
+  "43f624711000",
+  "fc9995ab4144"
+ ],
+ "Pode me levar para Copacabana?": [
+  "70148905690c",
+  "a2a8e71a5d9e"
+ ],
+ "Pode parar aqui, por favor": [
+  "f551b319c165",
+  "3768daddb0a8"
+ ],
+ "Eu estou esperando o Uber": [
+  "6e4fe8c28f3e",
+  "66675e46ce1e"
+ ],
+ "Quanto tempo demora?": [
+  "8b32af4793d5",
+  "7318ae843e87"
+ ],
+ "Estou com pressa": [
+  "d97433f70c97",
+  "40f54cea9f75"
+ ],
+ "O endereço é este": [
+  "80266f1f5632",
+  "78b882cce66d"
+ ],
+ "Minha mala não chegou": [
+  "2cf0e1f191c3",
+  "f12aebea1cf0"
+ ],
+ "Onde é o portão de embarque?": [
+  "4e8a507754e4",
+  "92bf06f5c895"
+ ],
+ "Uma passagem só de ida": [
+  "21e3c08ff670",
+  "93e538a7a714"
+ ],
+ "Ida e volta": [
+  "2ced719c7ec3",
+  "39e81d308e27"
+ ],
+ "Onde fica a rodoviária?": [
+  "3ebb4204d47d",
+  "648324ce3622"
+ ],
+ "O ônibus está atrasado": [
+  "df55d2491620",
+  "af705e9920c2"
+ ],
+ "Estou perdido": [
+  "608a64a1a3c3",
+  "5716f862202b"
+ ],
+ "Estou perdida": [
+  "d974743be469",
+  "53df0fa2fee8"
+ ],
+ "Você pode me ajudar?": [
+  "dac58814235e",
+  "602c0373f2bf"
+ ],
+ "Pode me mostrar no mapa?": [
+  "c1126227f7fb",
+  "6f8499958471"
+ ],
+ "É seguro andar aqui?": [
+  "6bc1ab45da72",
+  "327d58862524"
+ ],
+ "Dá para ir a pé?": [
+  "14c8b8ac3900",
+  "572e3849f7f7"
+ ],
+ "Zero": [
+  "43faafafc0db",
+  "3f5e669d910c"
+ ],
+ "Um, dois, três": [
+  "fcfb41a23076",
+  "d32e13689c78"
+ ],
+ "Quatro, cinco, seis": [
+  "db7cd02ffbff",
+  "e6b28cf5f289"
+ ],
+ "Sete, oito, nove": [
+  "d1a2238cc304",
+  "e26aefda1539"
+ ],
+ "Dez": [
+  "abe9bd47d782",
+  "b7142a4679d7"
+ ],
+ "Meia": [
+  "40d0016a57d4",
+  "584d129b4b63"
+ ],
+ "Vinte": [
+  "712b0ebd46ca",
+  "043cadc4d175"
+ ],
+ "Cinquenta": [
+  "cbf25ed0a72c",
+  "3295870682a7"
+ ],
+ "Vinte e cinco": [
+  "a85b3a59c353",
+  "016f24012494"
+ ],
+ "Cem": [
+  "820c4c7b4509",
+  "4283a68b0ceb"
+ ],
+ "Duzentos": [
+  "4caf1b6427ab",
+  "88f15e2eadd5"
+ ],
+ "Mil": [
+  "875ecff28abf",
+  "4c8fc4894e49"
+ ],
+ "São trinta reais": [
+  "1ab4f419517c",
+  "744b87120c37"
+ ],
+ "Está muito caro": [
+  "26c15accadec",
+  "c8eae8a0512c"
+ ],
+ "Tem desconto?": [
+  "b344c9cf31cc",
+  "5db9a14b3924"
+ ],
+ "Faz por quarenta?": [
+  "4404da5bf715",
+  "cd0494405518"
+ ],
+ "Eu vou levar": [
+  "3f6cd44326fd",
+  "d6aca299e46f"
+ ],
+ "Estou só olhando": [
+  "5de9526866e0",
+  "7aca6372fe58"
+ ],
+ "Aceita cartão?": [
+  "258ddb8b8039",
+  "2b522861a63a"
+ ],
+ "Só dinheiro": [
+  "13d62c393829",
+  "47e9c5908878"
+ ],
+ "Você tem troco?": [
+  "4b9d57f0a16b",
+  "702077d02075"
+ ],
+ "Débito ou crédito?": [
+  "8d8c03a7924e",
+  "092d097f66c2"
+ ],
+ "Onde tem um caixa eletrônico?": [
+  "f258d501b104",
+  "1b9e7bd55691"
+ ],
+ "O cartão não passou": [
+  "af583724d561",
+  "49813689d037"
+ ],
+ "Que horas são?": [
+  "66a7c6fe1806",
+  "7fb95ade6f36"
+ ],
+ "São três horas": [
+  "e576a7b22334",
+  "cd013a502591"
+ ],
+ "Hoje": [
+  "c883cb930d70",
+  "3b1d069d0f4d"
+ ],
+ "Amanhã": [
+  "5a93e525fe69",
+  "7dcc304c4bb1"
+ ],
+ "Que horas abre?": [
+  "714268fd4fab",
+  "2b0796c57f01"
+ ],
+ "Até que horas fica aberto?": [
+  "52a99f3bdba0",
+  "bfcef8805edd"
+ ],
+ "Bora!": [
+  "fbbe0f93e676",
+  "0100ed3ac7c5"
+ ],
+ "Partiu!": [
+  "8043b570d966",
+  "ed4bebb08266"
+ ],
+ "Já é!": [
+  "c52ea7035fb5",
+  "e9d3cf0034ef"
+ ],
+ "Demorou!": [
+  "292b8bf52185",
+  "bcc88dbc490b"
+ ],
+ "Vamo que vamo!": [
+  "00598f766f2b",
+  "cb20e09dbc7a"
+ ],
+ "Tamo junto!": [
+  "764051eeb104",
+  "a0a268e6478a"
+ ],
+ "Isso!": [
+  "e3abc316563c",
+  "568c204d55e1"
+ ],
+ "Mandou bem!": [
+  "ae6abc9f5fda",
+  "d8b1590cce72"
+ ],
+ "Show de bola!": [
+  "b4f41b24ea9d",
+  "085d39327f21"
+ ],
+ "Boa!": [
+  "63806904eedb",
+  "34af44938250"
+ ],
+ "Caraca!": [
+  "f783aacd94b4",
+  "89e40289eeff"
+ ],
+ "Tranquilo!": [
+  "3b7f90004149",
+  "ec30347faf94"
+ ],
+ "Falou!": [
+  "501a3c14138f",
+  "0e3346d9f236"
+ ],
+ "Oi, tudo bem? Eu quero um pão de queijo.": [
+  "b55804eb505e",
+  "08b6ef9689a9"
+ ]
+}

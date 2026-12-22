@@ -1,3 +1,4 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lessons, phrases, phrasesUpTo } from '@/data/lessons';
 import { acceptedAnswers, checkPortuguese, toTiles } from '@/lib/answers';
@@ -6,7 +7,9 @@ import { matchWords } from '@/lib/pronounce';
 import { currentStreak, emptyProgress, exportBackup, finishSession, isUnlocked, parseBackup } from '@/lib/progress';
 import { advance, grade, isFinished, startSession, submit } from '@/lib/session';
 import { addDays, daysBetween, dueIds, review } from '@/lib/srs';
+import { SAMPLE, SLANG } from '@/data/slang';
 import { pickVoice } from '@/utils/tts';
+import { clipUrl } from '@/utils/voice';
 import type { Exercise } from '@/types';
 
 const seeded = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -32,9 +35,9 @@ describe('exercises', () => {
       expect(new Set(qs.map(q => q.type)), `${l.id} #${times}`).toEqual(new Set(['choice', 'build', 'listen', 'speak']));
       for (const q of [...qs, ...qs.map(x => withoutAudio(withoutSpeaking(x, pool, seeded(4)), pool, seeded(3)))]) {
         expect(grade(q, right(q))).toBe('correct');
-        if (q.type === 'choice') { expect(new Set(q.options).size).toBe(4); expect(q.options).toContain(right(q)); }
+        if (q.type === 'choice' || (q.type === 'listen' && q.mode === 'choice')) { expect(new Set(q.options).size).toBe(4); expect(q.options).toContain(right(q)); }
         else if (q.type === 'speak') continue;
-        else if (q.type === 'build' || q.mode === 'build') {
+        else if (q.type === 'build' || q.type === 'listen') {
           const bank = [...q.bank];
           for (const w of toTiles(q.phrase.pt)) { const i = bank.indexOf(w); expect(i).toBeGreaterThanOrEqual(0); bank.splice(i, 1); }
           expect(bank.length).toBeGreaterThanOrEqual(3);
@@ -47,6 +50,21 @@ describe('exercises', () => {
       if (q.type !== 'choice') continue;
       const same = phrases.filter(x => x.group === p.group && x.id !== p.id).flatMap(x => [x.he, x.pt]);
       expect(q.options.some(o => same.includes(o))).toBe(false);
+    }
+  });
+});
+
+describe('no typing, ever', () => {
+  it('has no text field in any screen', () => {
+    for (const dir of ['components', 'app']) for (const f of readdirSync(dir).filter(x => x.endsWith('.tsx'))) {
+      const code = readFileSync(`${dir}/${f}`, 'utf8');
+      expect(code, f).not.toMatch(/<textarea|contentEditable|role="textbox"/i);
+      for (const tag of code.match(/<input\b[^>]*/g) ?? []) expect(tag, f).toMatch(/type="(date|file)"/);
+    }
+  });
+  it('answers every listening question by tapping', () => {
+    for (const q of buildReview([...phrases, ...phrases, ...phrases], phrases, seeded(11))) {
+      if (q.type === 'listen') expect(q.mode === 'choice' ? q.options.length : q.bank.length).toBeGreaterThanOrEqual(4);
     }
   });
 });
@@ -147,7 +165,12 @@ describe('reviews and progress', () => {
   });
   it('restores its own backup and rejects anything else', () => {
     const p = { ...emptyProgress(), xp: 30, reviews: { oi: review(undefined, true, day) } };
-    expect(parseBackup(exportBackup(p))).toEqual(p);
+    const settings = { tripDate: '2030-01-02', music: true, slang: false };
+    expect(parseBackup(exportBackup(p, settings))).toEqual({ progress: p, settings });
+    // "No date" is a choice too: it must clear an old date on the other device.
+    expect(parseBackup(exportBackup(p, { ...settings, tripDate: null }))?.settings).toEqual({ ...settings, tripDate: null });
+    // A file from before settings were saved, and one with damaged settings, still bring the progress back.
+    for (const s of [undefined, 'x', { tripDate: 'soon', music: 1 }]) expect(parseBackup(JSON.stringify({ app: 'portugues-backup', version: 1, progress: p, settings: s }))).toEqual({ progress: p, settings: {} });
     for (const bad of ['', '{}', 'null', '[]', JSON.stringify({ app: 'portugues-backup', version: 1, progress: { ...p, xp: 'x' } }), JSON.stringify({ app: 'portugues-backup', version: 1, progress: { ...p, reviews: { oi: null } } })]) expect(parseBackup(bad)).toBeNull();
   });
 });
@@ -160,5 +183,13 @@ describe('voice choice', () => {
     expect(pickVoice(list, 'Joana')?.name).toBe('Joana');
     expect(pickVoice([list[0]], null)?.name).toBe('Joana');
     expect(pickVoice([v('Carmit', 'he-IL')], null)).toBeUndefined();
+  });
+});
+
+describe('recorded voice', () => {
+  it('has a normal and a slow file for everything the app says', () => {
+    const texts = [...phrases.map(p => p.pt), ...Object.values(SLANG).flat().map(w => w[0]), SAMPLE];
+    const missing = texts.flatMap(t => [clipUrl(t), clipUrl(t, true)].filter(u => !u || !existsSync(`public${u}`)).map(() => t));
+    expect(missing, 'run scripts/make-audio.py').toEqual([]);
   });
 });

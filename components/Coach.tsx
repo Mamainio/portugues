@@ -4,7 +4,7 @@ export type Pose = 'point' | 'cheer' | 'oops' | 'party';
 const SKIN = '#b9773f', SHADE = '#9c6130', HAIR = '#2a1a14', NAVY = 'var(--color-navy)', GREEN = 'var(--color-lime)', GRAPE = 'var(--color-grape)';
 type Point = [number, number];
 
-function Ball({ x, y, r }: { x: number; y: number; r: number }) {
+export function Ball({ x, y, r }: { x: number; y: number; r: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${r / 12})`}>
       <circle r="12" fill="#fff" />

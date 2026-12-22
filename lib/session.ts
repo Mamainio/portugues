@@ -22,6 +22,7 @@ export const startSession = (exercises: Exercise[]): Session => ({
 export function grade(e: Exercise, answer: string): Verdict {
   if (e.type === 'speak') return answer === 'good' ? 'correct' : 'wrong';
   if (e.type === 'choice') return answer === (e.direction === 'pt-he' ? e.phrase.he : e.phrase.pt) ? 'correct' : 'wrong';
+  if (e.type === 'listen' && e.mode === 'choice') return answer === e.phrase.pt ? 'correct' : 'wrong';
   // In a listening exercise only what was actually said counts.
   return checkPortuguese(answer, e.type === 'listen' ? [e.phrase.pt] : acceptedAnswers(e.phrase));
 }
@@ -46,5 +47,6 @@ export function advance(s: Session): Session {
 }
 
 export const COMBO_FROM = 3;
+export const COMBO_HOT = 6;
 export const isFinished = (s: Session) => s.queue.length === 0;
 export const sessionXp = (s: Session) => 10 + s.practiced.filter(id => !s.missed.includes(id)).length;

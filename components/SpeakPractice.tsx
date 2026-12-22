@@ -5,7 +5,7 @@ import { matchWords, type HeardWord } from '@/lib/pronounce';
 import { buzz } from '@/utils/haptics';
 import { canRecognize, HEAR_MESSAGE, recognize } from '@/utils/recognize';
 import { canRecord, micMessage, playRecording, primePlayback, startRecording, stopPlayback, type Recording } from '@/utils/recorder';
-import { stopSpeaking } from '@/utils/tts';
+import { stopSpeaking } from '@/utils/voice';
 import { useSpeech } from './hooks';
 import { Button } from './ui';
 

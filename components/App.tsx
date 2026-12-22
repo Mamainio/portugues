@@ -19,6 +19,8 @@ function useReady() {
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
       const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
       void navigator.serviceWorker.register(`${base}/sw.js`, { updateViaCache: 'none' }).catch(() => undefined);
+      // The voice files are fetched after the app is ready, so they never delay it.
+      void navigator.serviceWorker.ready.then(r => r.active?.postMessage('audio'));
     }
   }, []);
   return ready;

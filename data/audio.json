@@ -479,17 +479,489 @@
   "52a99f3bdba0",
   "bfcef8805edd"
  ],
+ "Eu tenho uma reserva": [
+  "0241208036a8",
+  "eddc8ffc3527"
+ ],
+ "Está no nome de Dani": [
+  "7fa6277a5f1f",
+  "1dccc1753f16"
+ ],
+ "Aqui está o meu passaporte": [
+  "6e42dede0940",
+  "00ae2f33d1b8"
+ ],
+ "Vou ficar três noites": [
+  "dd1c9904715d",
+  "a97a5ee0af01"
+ ],
+ "Que horas é o check-in?": [
+  "715b10123b5a",
+  "671a9780a880"
+ ],
+ "O café da manhã está incluído?": [
+  "86736431c84c",
+  "6e4ff10eecae"
+ ],
+ "Qual é a senha do Wi-Fi?": [
+  "67b1c7807c03",
+  "66d10129d4d9"
+ ],
+ "Pode me dar outra toalha?": [
+  "053f65ecfc36",
+  "ca1d466bc45b"
+ ],
+ "Perdi a chave do quarto": [
+  "a9ee1d7f8f53",
+  "9b0d5fa3f284"
+ ],
+ "O ar não está funcionando": [
+  "fb8c9b364ae4",
+  "9bb4d8c0b51e"
+ ],
+ "Não tem água quente": [
+  "ca80238bded0",
+  "9e36c72c4513"
+ ],
+ "Tem um quarto mais silencioso?": [
+  "865c611e1a9e",
+  "50d4401025ce"
+ ],
+ "Posso deixar a mala aqui?": [
+  "98d8a69ad340",
+  "9f606b7991e9"
+ ],
+ "Tem armário com cadeado?": [
+  "a8e136be748a",
+  "f24b812db506"
+ ],
+ "Posso usar a cozinha?": [
+  "d185ae1687dc",
+  "96ce313825c8"
+ ],
+ "Onde posso lavar roupa?": [
+  "8096d4f5bd9d",
+  "eba791b793b0"
+ ],
+ "Posso ficar mais uma noite?": [
+  "95709854de02",
+  "09fa0490ae5f"
+ ],
+ "Que horas é o check-out?": [
+  "6f03438daa56",
+  "768635d4455a"
+ ],
+ "Eu sou hóspede do apartamento dez": [
+  "b43f9224746b",
+  "eed154e78b7a"
+ ],
+ "Eu aluguei um apartamento aqui": [
+  "d9a9c8091141",
+  "d77356e6f125"
+ ],
+ "Qual é o andar?": [
+  "73acfe6291e1",
+  "6e1c73e22bac"
+ ],
+ "O elevador está quebrado": [
+  "7416c78f283c",
+  "1a8aff5d2194"
+ ],
+ "A porta não abre": [
+  "e4a992c0b22c",
+  "8587ba5ffc2f"
+ ],
+ "Pode entrar": [
+  "a0048b400d31",
+  "90658fff183e"
+ ],
+ "Vou tomar banho": [
+  "a2923f9ffd0b",
+  "9738d5b09e4b"
+ ],
+ "Eu preciso dormir": [
+  "6bc7a80c99be",
+  "5e05d399e6e0"
+ ],
+ "Amanhã eu acordo cedo": [
+  "556dccbf29de",
+  "892ec12e1bf4"
+ ],
+ "Tem mercado aqui perto?": [
+  "f70151787c43",
+  "51f9fa6e2987"
+ ],
+ "Posso carregar o celular aqui?": [
+  "060f1b64132f",
+  "1afac2038d57"
+ ],
+ "Já estou indo": [
+  "50ccfc926544",
+  "019eec8dac3e"
+ ],
+ "Quanto é a cadeira?": [
+  "655e013a4225",
+  "719ec71650e4"
+ ],
+ "Uma cadeira e um guarda-sol, por favor": [
+  "191da4155675",
+  "f3450635f913"
+ ],
+ "Pode olhar minhas coisas?": [
+  "4b9712e3a194",
+  "bfccb8af32ae"
+ ],
+ "Eu preciso de protetor solar": [
+  "70b276147eb6",
+  "1bbad54c8d14"
+ ],
+ "O mar está perigoso hoje?": [
+  "ec78cd7f5f51",
+  "3ea06e58cd09"
+ ],
+ "A água está gelada!": [
+  "7f201c1885aa",
+  "e408a0e78458"
+ ],
+ "Posso jogar com vocês?": [
+  "4b8557bfcdca",
+  "5686e186140d"
+ ],
+ "Falta alguém?": [
+  "e9ff0a3e77ea",
+  "864b86382898"
+ ],
+ "Quem é o próximo?": [
+  "d2dd4036e34e",
+  "d1828f17a87f"
+ ],
+ "Eu sou iniciante": [
+  "0a99bdc9720d",
+  "8dc4d4ed9ca3"
+ ],
+ "Quer fazer dupla comigo?": [
+  "8a263f773a18",
+  "d49d9d43208f"
+ ],
+ "Eu jogo futevôlei em Israel": [
+  "12e7d2d889dd",
+  "c4dde4c92c93"
+ ],
+ "Minha!": [
+  "877ef0ea508e",
+  "7197a57504e9"
+ ],
+ "Sua!": [
+  "30e921593fcd",
+  "77e4b120a77b"
+ ],
+ "Deixa!": [
+  "8990ef3a042a",
+  "c248920df107"
+ ],
+ "Foi fora": [
+  "34201028badb",
+  "484089b6d65f"
+ ],
+ "Quanto está o jogo?": [
+  "fecbb1a33257",
+  "96e1cfed44f9"
+ ],
+ "De quem é o saque?": [
+  "3be040e1f781",
+  "54966ef2f975"
+ ],
+ "Domina no peito": [
+  "5b68fba472a0",
+  "fdee4169785a"
+ ],
+ "Ataca de cabeça": [
+  "9e6b9b7fb304",
+  "d86f4c4b4d30"
+ ],
+ "Levanta mais alto": [
+  "91ee9256be13",
+  "a965044bb82c"
+ ],
+ "Você sabe fazer o shark?": [
+  "b8957e0fecdd",
+  "a4669a8a9460"
+ ],
+ "Você me ensina a sacar?": [
+  "5c11fa2eadcc",
+  "23eead7cac48"
+ ],
+ "De novo!": [
+  "891208387536",
+  "24ca9ee42dfe"
+ ],
+ "Bom jogo!": [
+  "cea57dde8a37",
+  "f98a1de42cda"
+ ],
+ "Que jogada!": [
+  "594801bf1d37",
+  "c95fbb9d4eaf"
+ ],
+ "Você joga muito!": [
+  "6871fb20204b",
+  "1391255d9cee"
+ ],
+ "Quanto custa a aula?": [
+  "3a40bff135aa",
+  "bf366303db5d"
+ ],
+ "Amanhã na mesma hora?": [
+  "e50ba4da4bd1",
+  "0626f9f0b495"
+ ],
+ "Vamos tomar um açaí?": [
+  "1198a935b6e2",
+  "e4e0a272394f"
+ ],
+ "Qual é a boa?": [
+  "fe92434078e3",
+  "8c8bed928152"
+ ],
  "Bora!": [
   "fbbe0f93e676",
   "0100ed3ac7c5"
  ],
- "Partiu!": [
-  "8043b570d966",
-  "ed4bebb08266"
+ "Partiu praia!": [
+  "4479fa20d822",
+  "50e77d3909a1"
  ],
  "Já é!": [
   "c52ea7035fb5",
   "e9d3cf0034ef"
+ ],
+ "Caraca!": [
+  "f783aacd94b4",
+  "89e40289eeff"
+ ],
+ "Tamo junto!": [
+  "764051eeb104",
+  "a0a268e6478a"
+ ],
+ "É minha primeira vez no Rio": [
+  "39f9a813794d",
+  "f260e92d9f11"
+ ],
+ "Eu vou ficar um mês aqui": [
+  "e9daead597bf",
+  "0f6e6d964d8e"
+ ],
+ "Estou adorando o Rio": [
+  "e87b35efbce4",
+  "eb79423e47b9"
+ ],
+ "Você mora aqui perto?": [
+  "5ba960d632be",
+  "48a5a3572122"
+ ],
+ "O que você faz?": [
+  "5b731a2292a2",
+  "a7e9592584cf"
+ ],
+ "Eu trabalho com tecnologia": [
+  "7a12903cbc7e",
+  "de70e33d8bb1"
+ ],
+ "Quer ir comigo?": [
+  "1924ad6bf73b",
+  "6a46a3858eb1"
+ ],
+ "Qual é o seu WhatsApp?": [
+  "af3873862bc7",
+  "a97c0097364b"
+ ],
+ "Onde a gente se encontra?": [
+  "b52470b5fa80",
+  "094a7d4839d5"
+ ],
+ "Estou chegando": [
+  "1643e1288c64",
+  "aa26dd4d9cfd"
+ ],
+ "Hoje eu não posso": [
+  "36b6f878ca5e",
+  "06e0ee4bdef2"
+ ],
+ "Fica para a próxima": [
+  "d550101d62d6",
+  "152cca1af234"
+ ],
+ "Sério?": [
+  "064860c044f0",
+  "cc1e9f23bb50"
+ ],
+ "Com certeza!": [
+  "ab3e5370e572",
+  "a3b1086cc990"
+ ],
+ "Pode ser": [
+  "41f038e9dad4",
+  "0825a7ebdc79"
+ ],
+ "Que pena!": [
+  "09a68e670ffe",
+  "e580a91ed78c"
+ ],
+ "Não sei": [
+  "fe06ffdd4039",
+  "79f523da68e1"
+ ],
+ "Você tem razão": [
+  "9253663e95bc",
+  "467e4c5b92bc"
+ ],
+ "Está muito cheio aqui": [
+  "3092be70509f",
+  "49c43b45210d"
+ ],
+ "Adoro essa música!": [
+  "904e25cb5309",
+  "a8d2021feaa9"
+ ],
+ "Quer dançar?": [
+  "98e29469a677",
+  "05501b8a7da4"
+ ],
+ "Saúde!": [
+  "e31b7a488987",
+  "94ad1b24473d"
+ ],
+ "Foi um prazer te conhecer": [
+  "42fcf9976fc8",
+  "d0224b3789a0"
+ ],
+ "Vou sentir saudade": [
+  "83e753012c43",
+  "855b05327f42"
+ ],
+ "Socorro!": [
+  "bac127863ffb",
+  "72f50a9e24f6"
+ ],
+ "Eu preciso de ajuda": [
+  "d51c25862371",
+  "32b6719db244"
+ ],
+ "Chama a polícia!": [
+  "d2b0aa557c6a",
+  "558616695779"
+ ],
+ "Chama uma ambulância!": [
+  "bf8b25a7d98d",
+  "99250f28fa55"
+ ],
+ "É uma emergência": [
+  "381762778d93",
+  "2dc02ff99955"
+ ],
+ "Alguém fala inglês?": [
+  "98e56789b925",
+  "eb9cd4e67cad"
+ ],
+ "Roubaram meu celular": [
+  "999e6b1117db",
+  "021be42044b9"
+ ],
+ "Perdi meu passaporte": [
+  "9b86667b2156",
+  "bd71225b67bf"
+ ],
+ "Onde fica a delegacia?": [
+  "6ee29bf2a291",
+  "c549cec69fcc"
+ ],
+ "Preciso fazer um boletim de ocorrência": [
+  "1ed85516aa91",
+  "d1e599c4394a"
+ ],
+ "Preciso bloquear o cartão": [
+  "eeca67884ea0",
+  "ba102cd1e26e"
+ ],
+ "Preciso ligar para a embaixada": [
+  "fa82b1a408a8",
+  "105d9962433f"
+ ],
+ "Tem farmácia aqui perto?": [
+  "0beb4596fd47",
+  "937f72bf1c74"
+ ],
+ "Estou com dor de cabeça": [
+  "a3d4151663c2",
+  "794bde57cf30"
+ ],
+ "Estou com dor de barriga": [
+  "275fe7c39b59",
+  "452213275c9e"
+ ],
+ "Tem algo para queimadura de sol?": [
+  "ff48ddf380ae",
+  "295ddc17bc4a"
+ ],
+ "Precisa de receita?": [
+  "c5393553ca55",
+  "adafd37dc70a"
+ ],
+ "Quantas vezes por dia?": [
+  "a0418af519c6",
+  "52afd64298dd"
+ ],
+ "Eu preciso de um médico": [
+  "280e7e2c2939",
+  "53d189ad379c"
+ ],
+ "Dói aqui": [
+  "91f3f7a60c95",
+  "edfb691b1d71"
+ ],
+ "Estou com febre": [
+  "af4f6a61f98a",
+  "6a1364b644d3"
+ ],
+ "Tenho alergia a amendoim": [
+  "de88790d152a",
+  "9b245d870e52"
+ ],
+ "Torci o pé": [
+  "c10405178411",
+  "456b03114e64"
+ ],
+ "Tenho seguro viagem": [
+  "a075c0f3bda7",
+  "ddae3b277994"
+ ],
+ "O que aconteceu?": [
+  "6b0016876903",
+  "d6e981b378b4"
+ ],
+ "A conta está errada": [
+  "daa92a68b0d3",
+  "57dfa89f0a4a"
+ ],
+ "Meu celular está sem bateria": [
+  "f1954d4cbe1e",
+  "c3e9a431c1ff"
+ ],
+ "Posso usar o seu telefone?": [
+  "f9b978a1edf3",
+  "a4bfc1aebd1a"
+ ],
+ "Não quero, valeu": [
+  "05bffc6f682e",
+  "f44794a1f081"
+ ],
+ "Está tudo bem agora": [
+  "ca17ae7b17e3",
+  "3509a6572468"
+ ],
+ "Partiu!": [
+  "8043b570d966",
+  "ed4bebb08266"
  ],
  "Demorou!": [
   "292b8bf52185",
@@ -498,10 +970,6 @@
  "Vamo que vamo!": [
   "00598f766f2b",
   "cb20e09dbc7a"
- ],
- "Tamo junto!": [
-  "764051eeb104",
-  "a0a268e6478a"
  ],
  "Isso!": [
   "e3abc316563c",
@@ -518,10 +986,6 @@
  "Boa!": [
   "63806904eedb",
   "34af44938250"
- ],
- "Caraca!": [
-  "f783aacd94b4",
-  "89e40289eeff"
  ],
  "Tranquilo!": [
   "3b7f90004149",

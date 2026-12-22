@@ -1,6 +1,6 @@
 import { toTiles } from './answers';
 
-const plain = (w: string) => w.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const plain = (w: string) => w.normalize('NFD').replace(/[\p{M}-]/gu, '').toLowerCase();
 // Speech recognition often writes numbers as digits, even when words were spoken.
 const NUMBERS: Record<string, string> = {
   0: 'zero', 1: 'um', 2: 'dois', 3: 'tres', 4: 'quatro', 5: 'cinco', 6: 'seis', 7: 'sete', 8: 'oito', 9: 'nove', 10: 'dez',

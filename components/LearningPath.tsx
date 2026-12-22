@@ -1,7 +1,7 @@
 'use client';
 import { Check, Flame, Gem, Lock, Music, RotateCcw, Settings, Star } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { lessons, units, upcomingUnits } from '@/data/lessons';
+import { lessons, units } from '@/data/lessons';
 import { currentStreak, isUnlocked } from '@/lib/progress';
 import { dayKey, daysBetween, dueIds, REVIEW_SIZE } from '@/lib/srs';
 import { useProgress } from '@/store/progress';
@@ -167,10 +167,12 @@ export default function LearningPath() {
             <UnitBlock unit={u} nextId={nextId} hasReview={due > 0} />
           </Fragment>
         ))}</div>
-      <section className="px-6 pt-6">
-        <h2 className="font-poster text-4xl">{nextId ? 'היחידות הבאות' : 'סיימת את כל השיעורים שיש כרגע'}</h2>
-        <p className="mt-1 text-stone">עדיין בהכנה: {upcomingUnits.join(', ')}.</p>
-      </section>
+      {!nextId && (
+        <section className="px-6 pt-6">
+          <h2 className="font-poster text-4xl">סיימת את כל המסלול!</h2>
+          <p className="mt-1 text-lg">החזרה היומית תשמור על מה שלמדת, ואפשר לחזור על כל שיעור.</p>
+        </section>
+      )}
       {sheet === 'settings' && <SettingsSheet onClose={close} onOpen={setSheet} />}
       {sheet === 'audio' && <AudioSheet onClose={close} />}
       {sheet === 'trip' && <TripSheet onClose={close} />}

@@ -3,11 +3,13 @@ import { unit1 } from './units/unit1';
 import { unit2 } from './units/unit2';
 import { unit3 } from './units/unit3';
 import { unit4 } from './units/unit4';
+import { unit5 } from './units/unit5';
+import { unit6 } from './units/unit6';
+import { unit7 } from './units/unit7';
+import { unit8 } from './units/unit8';
 
-/** To add a unit: create data/units/unitN.ts, then add it here and remove its name from upcomingUnits. */
-export const units: Unit[] = [unit1, unit2, unit3, unit4];
-
-export const upcomingUnits = ['לינה', 'חוף ופוטוולי', 'סמול טוק וסלנג', 'בעיות ובריאות'];
+/** To add a unit: create data/units/unitN.ts, add it here, and run scripts/make-audio.py. */
+export const units: Unit[] = [unit1, unit2, unit3, unit4, unit5, unit6, unit7, unit8];
 
 export const lessons: Lesson[] = units.flatMap(u => u.lessons);
 export const phrases: Phrase[] = lessons.flatMap(l => l.phrases);

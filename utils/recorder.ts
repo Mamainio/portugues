@@ -6,7 +6,6 @@ export const canRecord = () => typeof window !== 'undefined' && !!navigator.medi
 
 export interface Recording { stop: () => void; cancel: () => void; done: Promise<Blob | null> }
 let active: Recording | null = null;
-export const stopActiveRecording = () => active?.stop();
 
 /** Resolves to null when cancelled. Rejects when the microphone is unavailable or nothing was captured. */
 export function startRecording(onStart: () => void): Recording {
@@ -72,4 +71,19 @@ export async function playRecording(url: string): Promise<void> {
   const ended = new Promise<void>(ok => { finishPlaying = () => { finishPlaying = null; ok(); }; p.onended = p.onerror = () => finishPlaying?.(); });
   await p.play();
   await ended;
+}
+
+/** The loudest moment of a recording (0 to 1). Exactly silent recordings happen when speech recognition holds the microphone. */
+export async function loudness(blob: Blob): Promise<number> {
+  try {
+    const audio = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await blob.arrayBuffer());
+    const x = audio.getChannelData(0), size = 2048;
+    let most = 0;
+    for (let i = 0; i + size <= x.length; i += size) {
+      let sum = 0;
+      for (let k = i; k < i + size; k++) sum += x[k] * x[k];
+      most = Math.max(most, Math.sqrt(sum / size));
+    }
+    return most;
+  } catch { return 1; } // cannot tell, so trust it
 }

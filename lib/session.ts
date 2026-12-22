@@ -46,6 +46,14 @@ export function advance(s: Session): Session {
     : { ...s, queue: rest, passed: s.passed + 1, verdict: null };
 }
 
+/** Moves on without an answer, after speaking was not understood twice. The phrase returns in tomorrow's review. */
+export function skip(s: Session): Session {
+  const [current, ...rest] = s.queue;
+  if (!current || s.verdict) return s;
+  const id = current.phrase.id;
+  return { ...s, queue: rest, passed: s.passed + 1, missed: s.missed.includes(id) ? s.missed : [...s.missed, id] };
+}
+
 export const COMBO_FROM = 3;
 export const COMBO_HOT = 6;
 export const isFinished = (s: Session) => s.queue.length === 0;

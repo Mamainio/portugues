@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { withoutAudio, withoutSpeaking } from '@/lib/exercises';
-import { advance, startSession, submit, type Session } from '@/lib/session';
+import { advance, skip, startSession, submit, type Session } from '@/lib/session';
 import type { Exercise, Phrase } from '@/types';
 
 export type Quiet = 'audio' | 'speaking';
@@ -13,6 +13,7 @@ interface SessionStore {
   start: (exercises: Exercise[]) => void;
   submit: (answer: string) => void;
   advance: () => void;
+  skip: () => void;
   /** Swaps every remaining listening or speaking question for a quiet one, or back. */
   toggleQuiet: (what: Quiet, pool: Phrase[]) => void;
   clear: () => void;
@@ -27,6 +28,7 @@ export const useSession = create<SessionStore>()(set => ({
   start: exercises => set({ session: startSession(exercises), quiet: loud, originals: new Map(exercises.map(e => [e.id, e])) }),
   submit: answer => set(s => ({ session: s.session && submit(s.session, answer) })),
   advance: () => set(s => ({ session: s.session && advance(s.session) })),
+  skip: () => set(s => ({ session: s.session && skip(s.session) })),
   toggleQuiet: (what, pool) => set(s => {
     if (!s.session || s.session.verdict) return s; // the answered question must not change under its feedback
     const on = !s.quiet[what], type = what === 'audio' ? 'listen' : 'speak';

@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react';
 import { buzz } from '@/utils/haptics';
 import type { Exercise } from '@/types';
 import { useSpeech } from './hooks';
-import SpeakPractice from './SpeakPractice';
+import type { Judged } from '@/lib/pronounce';
+import SpeakPractice, { type SpeakStatus } from './SpeakPractice';
 import WordBank from './WordBank';
 import { Pt, SpeakButton } from './ui';
 
-interface Props { exercise: Exercise; locked: boolean; silent: boolean; onChange: (answer: string) => void; onSkip: (what: 'audio' | 'speaking') => void }
+interface Props { exercise: Exercise; locked: boolean; silent: boolean; onChange: (answer: string) => void; onSkip: (what: 'audio' | 'speaking') => void; onSpoken: (judged: Judged) => void; onSpeakStatus: (status: SpeakStatus) => void }
 
 const SKIP = 'mx-auto mt-6 block min-h-11 px-3 text-stone underline underline-offset-4';
 const TITLES = { read: 'מה זה אומר?', write: 'איך אומרים את זה בפורטוגזית?', listen: 'מה שמעת?', speak: 'עכשיו בקול' };
@@ -26,7 +27,7 @@ function Choices({ options, portuguese, locked, onChange }: { options: string[];
   );
 }
 
-export default function ExerciseView({ exercise: e, locked, silent, onChange, onSkip }: Props) {
+export default function ExerciseView({ exercise: e, locked, silent, onChange, onSkip, onSpoken, onSpeakStatus }: Props) {
   const { say, playing, failed } = useSpeech();
   const { pt, he } = e.phrase;
   const listening = e.type === 'listen';
@@ -55,7 +56,7 @@ export default function ExerciseView({ exercise: e, locked, silent, onChange, on
       </div>
       {(e.type === 'choice' || (e.type === 'listen' && e.mode === 'choice')) && <Choices options={e.options} portuguese={!reading} locked={locked} onChange={onChange} />}
       {(e.type === 'build' || (e.type === 'listen' && e.mode === 'build')) && <WordBank bank={e.bank} locked={locked} onChange={onChange} />}
-      {speaking && <SpeakPractice text={pt} locked={locked} />}
+      {speaking && <SpeakPractice text={pt} locked={locked} silent={silent} onPass={onSpoken} onStatus={onSpeakStatus} />}
       {speaking && !locked && <button type="button" onClick={() => onSkip('speaking')} className={SKIP}>לא יכול לדבר עכשיו</button>}
       {listening && !locked && <button type="button" onClick={() => onSkip('audio')} className={SKIP}>אי אפשר להאזין עכשיו</button>}
     </div>

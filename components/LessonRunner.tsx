@@ -6,6 +6,7 @@ import { getPhrase } from '@/data/lessons';
 import { buildLesson, buildReview } from '@/lib/exercises';
 import { currentStreak } from '@/lib/progress';
 import { COMBO_FROM, COMBO_HOT, isFinished, sessionXp, type Session } from '@/lib/session';
+import type { Judged } from '@/lib/pronounce';
 import { dayKey } from '@/lib/srs';
 import { useProgress } from '@/store/progress';
 import { useSession, type Quiet } from '@/store/session';
@@ -17,7 +18,7 @@ import Coach, { Ball } from './Coach';
 import Confetti from './Confetti';
 import Feedback from './Feedback';
 import ExerciseView from './ExerciseView';
-import SpeakPractice from './SpeakPractice';
+import SpeakPractice, { type SpeakStatus } from './SpeakPractice';
 import { go, useMusic, useSpeech } from './hooks';
 import { Button, Pt, Sheet, SpeakButton } from './ui';
 
@@ -28,6 +29,8 @@ export type Run =
 // Brings the recording panel out from under the sticky button.
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
+/** After this many tries that were not understood, a sentence can be skipped. */
+const TRIES = 2;
 const PAD = 'px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]';
 
 function Intro({ lesson, onStart }: { lesson: Lesson; onStart: () => void }) {
@@ -91,13 +94,15 @@ function Summary({ session, xp }: { session: Session; xp: number }) {
 }
 
 export default function LessonRunner({ run }: { run: Run }) {
-  const { session, quiet, start, submit, advance, toggleQuiet, clear } = useSession();
+  const { session, quiet, start, submit, advance, skip, toggleQuiet, clear } = useSession();
   const finish = useProgress(s => s.finish);
   const { say } = useSpeech();
   const [intro, setIntro] = useState(run.kind === 'lesson');
   const [answer, setAnswer] = useState('');
   const [turn, setTurn] = useState(0); // remounts the exercise, so a repeated question starts empty
   const [leaving, setLeaving] = useState(false);
+  const [spoken, setSpoken] = useState<Judged | null>(null);
+  const [speaking, setSpeaking] = useState<SpeakStatus>({ manual: false, failed: 0 });
   const saved = useRef(false);
   const later = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -131,7 +136,9 @@ export default function LessonRunner({ run }: { run: Run }) {
     // Hearing the right answer after producing it ties the spelling to the sound.
     if (!silent && e && e.type !== 'speak' && !(e.type === 'choice' && e.direction === 'pt-he')) later.current = setTimeout(() => say(e.phrase.pt), 350);
   }, [submit, say]);
-  const next = useCallback(() => { clearTimeout(later.current); setAnswer(''); setTurn(t => t + 1); advance(); window.scrollTo(0, 0); }, [advance]);
+  const move = useCallback((how: () => void) => { clearTimeout(later.current); setAnswer(''); setSpoken(null); setSpeaking({ manual: false, failed: 0 }); setTurn(t => t + 1); how(); window.scrollTo(0, 0); }, []);
+  const next = useCallback(() => move(advance), [move, advance]);
+  const understood = useCallback((j: Judged) => { setSpoken(j); check('good'); }, [check]);
 
   if (!session) return null;
   const COLUMN = 'mx-auto w-full max-w-lg';
@@ -173,19 +180,20 @@ export default function LessonRunner({ run }: { run: Run }) {
         <>
           <div className={`${COLUMN} flex-1 px-5 pb-6`}>
             <motion.div key={`${turn}-${current.type}`} initial={{ opacity: 0, x: -32 }} animate={{ opacity: 1, x: shake ? [0, -9, 9, -6, 6, -2, 0] : 0 }} transition={{ duration: shake ? 0.4 : 0.22 }}>
-              <ExerciseView exercise={current} locked={!!verdict} silent={quiet.audio} onChange={setAnswer} onSkip={flip} />
+              <ExerciseView exercise={current} locked={!!verdict} silent={quiet.audio} onChange={setAnswer} onSkip={flip} onSpoken={understood} onSpeakStatus={setSpeaking} />
             </motion.div>
           </div>
           <div className="sticky bottom-0 z-10 overflow-hidden">
-            {verdict ? <Feedback exercise={current} verdict={verdict} combo={session.combo} turn={turn} onNext={next} /> : (
+            {verdict ? <Feedback exercise={current} verdict={verdict} combo={session.combo} turn={turn} spoken={spoken} onNext={next} /> : (current.type !== 'speak' || speaking.manual || speaking.failed >= TRIES) && (
               <div className="border-t-2 border-foam bg-mist">
                 <div className={`${COLUMN} flex gap-3 pt-3 ${PAD}`}>
-                  {current.type === 'speak' ? (
-                    <>
-                      <Button tone="quiet" className="flex-1" onClick={() => check('again')}>עוד פעם</Button>
-                      <Button className="flex-1" onClick={() => check('good')}>יצא טוב</Button>
-                    </>
-                  ) : <Button className="w-full" disabled={!answer.trim()} onClick={() => check(answer)}>בדיקה</Button>}
+                  {current.type !== 'speak' ? <Button className="w-full" disabled={!answer.trim()} onClick={() => check(answer)}>בדיקה</Button>
+                    : speaking.manual ? (
+                      <>
+                        <Button tone="quiet" className="flex-1" onClick={() => check('again')}>עוד פעם</Button>
+                        <Button className="flex-1" onClick={() => check('good')}>יצא טוב</Button>
+                      </>
+                    ) : <Button tone="quiet" className="w-full" onClick={() => move(skip)}>לדלג, ולחזור לזה מחר</Button>}
                 </div>
               </div>
             )}

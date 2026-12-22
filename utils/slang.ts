@@ -2,7 +2,8 @@
 import { create } from 'zustand';
 import { SLANG, type Moment, type Word } from '@/data/slang';
 import { useProgress } from '@/store/progress';
-import { stopActiveRecording, stopPlayback } from './recorder';
+import { cancelAttempt } from './attempt';
+import { stopPlayback } from './recorder';
 import { speak } from './voice';
 
 export const useSlang = create<{ word: Word | null; turn: number }>(() => ({ word: null, turn: 0 }));
@@ -20,6 +21,6 @@ export function shout(moment: Moment, silent = false) {
   clearTimeout(hide);
   hide = setTimeout(() => useSlang.setState({ word: null }), 1700);
   if (silent) return;
-  stopActiveRecording(); stopPlayback();
+  cancelAttempt(); stopPlayback();
   speak(word[0], { voice, keep: true });
 }

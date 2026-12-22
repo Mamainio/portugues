@@ -3,7 +3,9 @@ import { motion } from 'framer-motion';
 import { Check, RotateCcw, X } from 'lucide-react';
 import type { Verdict } from '@/lib/answers';
 import { COMBO_FROM } from '@/lib/session';
+import type { Judged } from '@/lib/pronounce';
 import type { Exercise } from '@/types';
+import { HeardText, HeardWords } from './HeardWords';
 import Coach from './Coach';
 import { Button, Pt } from './ui';
 
@@ -12,7 +14,7 @@ const CHEERS = ['בול!', 'מעולה!', 'Isso aí!', 'איזה יופי!', 'Ma
 // Enter continues to the next question. Plain autofocus would scroll the page while the sheet slides in.
 const focusQuietly = (el: HTMLButtonElement | null) => el?.focus({ preventScroll: true });
 
-export default function Feedback({ exercise: e, verdict, combo, turn, onNext }: { exercise: Exercise; verdict: Verdict; combo: number; turn: number; onNext: () => void }) {
+export default function Feedback({ exercise: e, verdict, combo, turn, spoken, onNext }: { spoken: Judged | null; exercise: Exercise; verdict: Verdict; combo: number; turn: number; onNext: () => void }) {
   const wrong = verdict === 'wrong', retry = wrong && e.type === 'speak';
   const Icon = retry ? RotateCcw : wrong ? X : Check;
   const title = retry ? 'ננסה שוב בסוף השיעור' : wrong ? 'התשובה הנכונה' : verdict === 'accents' ? 'נכון, רק שימו לב לסימנים' : CHEERS[turn % CHEERS.length];
@@ -37,8 +39,8 @@ export default function Feedback({ exercise: e, verdict, combo, turn, onNext }: 
           <Coach bust pose={retry ? 'point' : wrong ? 'oops' : 'cheer'} className="size-28 shrink-0" />
         </div>
         <div className="rounded-2xl bg-white/70 px-4 py-3">
-          <p dir="ltr" className="text-left"><Pt className="text-xl font-semibold">{e.phrase.pt}</Pt></p>
-          <p>{e.phrase.he}</p>
+          {spoken ? <><HeardWords words={spoken.words} /><p>{e.phrase.he}</p><HeardText judged={spoken} /></>
+            : <><p dir="ltr" className="text-left"><Pt className="text-xl font-semibold">{e.phrase.pt}</Pt></p><p>{e.phrase.he}</p></>}
         </div>
         {e.phrase.note && <p className="mt-3">{e.phrase.note}</p>}
         <Button ref={focusQuietly} tone={retry ? 'blue' : wrong ? 'soft' : 'main'} className="mt-4 w-full" onClick={onNext}>המשך</Button>

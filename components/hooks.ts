@@ -2,7 +2,8 @@
 import { startMusic, stopMusic } from '@/utils/music';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useProgress } from '@/store/progress';
-import { stopActiveRecording, stopPlayback } from '@/utils/recorder';
+import { cancelAttempt } from '@/utils/attempt';
+import { stopPlayback } from '@/utils/recorder';
 import { audioStatus, watchVoices } from '@/utils/tts';
 import { speak, stopSpeaking } from '@/utils/voice';
 
@@ -29,7 +30,7 @@ export function useSpeech() {
   const [failed, setFailed] = useState(false);
   const turn = useRef(0);
   const say = useCallback((text: string, slow = false) => {
-    stopActiveRecording(); stopPlayback();
+    cancelAttempt(); stopPlayback();
     const mine = ++turn.current;
     const done = () => { if (mine === turn.current) setPlaying(null); };
     setFailed(false); setPlaying(slow ? 'slow' : 'normal');

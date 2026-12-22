@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { lessons, phrases, phrasesUpTo } from '@/data/lessons';
 import { acceptedAnswers, checkPortuguese, toTiles } from '@/lib/answers';
 import { buildLesson, buildReview, withoutAudio, withoutSpeaking } from '@/lib/exercises';
-import { matchWords } from '@/lib/pronounce';
+import { judge, matchWords, mergeHeard } from '@/lib/pronounce';
 import { currentStreak, emptyProgress, exportBackup, finishSession, isUnlocked, parseBackup } from '@/lib/progress';
-import { advance, grade, isFinished, startSession, submit } from '@/lib/session';
+import { advance, grade, isFinished, skip, startSession, submit } from '@/lib/session';
 import { addDays, daysBetween, dueIds, review } from '@/lib/srs';
 import { SAMPLE, SLANG } from '@/data/slang';
 import { pickVoice } from '@/utils/tts';
@@ -119,6 +119,50 @@ describe('speaking', () => {
     expect(heard('São trinta reais', 'são R$ 30')).toBe('são trinta reais');
     expect(heard('São três horas', 'são 3h')).toBe('são três horas');
     expect(heard('Mil', '1.000')).toBe('mil');
+  });
+});
+
+describe('automatic speaking check', () => {
+  const known = new Set(phrases.flatMap(p => toTiles(p.pt)));
+  const passed = (t: string, ...h: string[]) => judge(t, h, known).passed;
+  it('passes at 75% of the words and not below', () => {
+    expect(passed('Um, dois, três', 'um dois três')).toBe(true);
+    expect(passed('Eu vou descer aqui', 'eu vou descer')).toBe(true); // 3 of 4
+    expect(passed('Quanto tempo demora?', 'quanto tempo')).toBe(false); // 2 of 3
+    expect(passed('Oi', 'tchau')).toBe(false);
+    expect(passed('Oi', '')).toBe(false);
+  });
+  it('forgives a small slip but not another word that the app teaches', () => {
+    expect(passed('Beleza!', 'belesa')).toBe(true);
+    expect(passed('Está apimentado', 'tá apimentada')).toBe(true);
+    expect(passed('Obrigado', 'obrigada')).toBe(false);
+    expect(passed('Estou perdido', 'estou perdida')).toBe(false);
+    expect(passed('Um', 'uma')).toBe(false); // too short to guess
+  });
+  it('takes the best of what the recognizer offered and says which', () => {
+    const r = judge('É perto', ['é um porco', 'é perto'], known);
+    expect([r.passed, r.text]).toEqual([true, 'é perto']);
+    expect(judge('É longe?', ['é um lanche'], known).words).toEqual([{ word: 'É', heard: true }, { word: 'longe?', heard: false }]);
+  });
+  it('is passable for every phrase, exactly as written', () => {
+    for (const p of phrases) {
+      expect(passed(p.pt, p.pt), p.pt).toBe(true);
+      expect(judge(p.pt, [], known).words.map(w => w.word).join(' ')).toBe(p.pt);
+    }
+  });
+  it('joins pieces, including phones that repeat the sentence as it grows', () => {
+    expect(mergeHeard([['eu quero'], ['um café', 'um cafe']])).toEqual(['eu quero um café', 'eu quero um cafe']);
+    expect(mergeHeard([['bom'], ['Bom dia']])).toEqual(['Bom dia']);
+    expect(mergeHeard([['um'], ['uma água']])).toEqual(['um uma água']);
+    expect(mergeHeard([])).toEqual([]);
+    expect(mergeHeard([[' ']])).toEqual([]);
+  });
+  it('skipping moves on and brings the phrase back tomorrow', () => {
+    const [a, b] = [phrases[0], phrases[1]].map(phrase => ({ id: phrase.id, phrase, type: 'speak' as const }));
+    const s = skip(startSession([a, b]));
+    expect([s.queue, s.passed, s.missed]).toEqual([[b], 1, [a.phrase.id]]);
+    const p = finishSession(emptyProgress(), advance(submit(s, 'good')), 'u1l1', '2026-12-31');
+    expect([p.reviews[a.phrase.id].due, p.reviews[a.phrase.id].reps]).toEqual(['2027-01-01', 0]);
   });
 });
 

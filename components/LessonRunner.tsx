@@ -11,12 +11,14 @@ import { useProgress } from '@/store/progress';
 import { useSession, type Quiet } from '@/store/session';
 import type { Lesson, Phrase } from '@/types';
 import { buzz } from '@/utils/haptics';
+import { shout } from '@/utils/slang';
 import { playFanfare, playFeedback } from '@/utils/sound';
+import Coach from './Coach';
 import Confetti from './Confetti';
 import Feedback from './Feedback';
 import ExerciseView from './ExerciseView';
 import SpeakPractice from './SpeakPractice';
-import { go, useSpeech } from './hooks';
+import { go, useMusic, useSpeech } from './hooks';
 import { Button, Pt, Sheet, SpeakButton } from './ui';
 
 export type Run =
@@ -63,12 +65,15 @@ function Intro({ lesson, onStart }: { lesson: Lesson; onStart: () => void }) {
 function Summary({ session, xp }: { session: Session; xp: number }) {
   const progress = useProgress(s => s.progress);
   const streak = currentStreak(progress, dayKey());
+  const silent = useSession(s => s.quiet.audio);
+  useMusic(!silent, 1300); // after the fanfare
   const missed = session.missed.map(getPhrase).filter(p => p !== undefined);
   return (
-    <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className={`flex min-h-dvh flex-col pt-16 ${PAD}`}>
+    <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className={`flex min-h-dvh flex-col pt-8 ${PAD}`}>
       <Confetti />
       <div className="flex-1">
-        <h1 lang="pt-BR" dir="ltr" className="text-right font-poster text-8xl leading-[.85] text-[#2f7a00]">Muito bem!</h1>
+        <Coach pose="party" className="mx-auto h-64" />
+        <h1 lang="pt-BR" dir="ltr" className="mt-2 text-right font-poster text-7xl leading-[.85] text-[#2f7a00]">Muito bem!</h1>
         <p className="mt-4 text-xl">קיבלת <bdi dir="ltr">{xp} XP</bdi>. {streak === 1 ? 'זה יום ראשון ברצף.' : `הרצף שלך: ${streak} ימים.`}</p>
         {session.bestCombo >= COMBO_FROM && <p className="mt-2 text-xl">🔥 השיא שלך בשיעור: {session.bestCombo} תשובות ברצף.</p>}
         {missed.length ? (
@@ -80,7 +85,7 @@ function Summary({ session, xp }: { session: Session; xp: number }) {
           </>
         ) : <p className="mt-2 text-xl">ענית נכון על הכול בפעם הראשונה.</p>}
       </div>
-      <Button className="w-full" onClick={() => go('')}>חזרה למסלול</Button>
+      <Button className="w-full" onClick={() => { shout('done', silent); go(''); }}>חזרה למסלול</Button>
     </motion.div>
   );
 }
@@ -130,9 +135,10 @@ export default function LessonRunner({ run }: { run: Run }) {
 
   if (!session) return null;
   const COLUMN = 'mx-auto w-full max-w-lg';
-  if (done) return <main className={`${COLUMN} bg-mist`}><Summary session={session} xp={sessionXp(session)} /></main>;
+  if (done) return <main className="grain min-h-dvh bg-mist"><div className={COLUMN}><Summary session={session} xp={sessionXp(session)} /></div></main>;
 
-  const leave = () => (intro || (session.passed === 0 && !session.missed.length) ? go('') : setLeaving(true));
+  const exit = () => { shout('leave', quiet.audio); go(''); };
+  const leave = () => (intro || (session.passed === 0 && !session.missed.length) ? exit() : setLeaving(true));
   const flip = (what: Quiet) => { buzz(); setAnswer(''); toggleQuiet(what, run.pool); };
   const onFire = session.combo >= COMBO_FROM;
   const shake = verdict === 'wrong' && current?.type !== 'speak';
@@ -144,13 +150,13 @@ export default function LessonRunner({ run }: { run: Run }) {
     );
   };
   return (
-    <main className="flex min-h-dvh flex-col bg-mist">
+    <main className="grain flex min-h-dvh flex-col bg-mist">
       <div className="sticky top-0 z-10 bg-mist">
         <div className={`${COLUMN} flex items-center gap-1 px-3 pb-3 pt-[max(.625rem,env(safe-area-inset-top))]`}>
           <button type="button" onClick={leave} aria-label="יציאה מהשיעור" className="grid size-11 shrink-0 place-items-center rounded-full text-stone"><X size={28} strokeWidth={2.5} aria-hidden /></button>
           {!intro && (
             <>
-              <div role="progressbar" aria-label="התקדמות בשיעור" aria-valuemin={0} aria-valuemax={session.total} aria-valuenow={session.passed} className="me-1 h-5 flex-1 overflow-hidden rounded-full bg-[#dbe4e5]">
+              <div role="progressbar" aria-label="התקדמות בשיעור" aria-valuemin={0} aria-valuemax={session.total} aria-valuenow={session.passed} className="me-1 h-5 flex-1 overflow-hidden rounded-full bg-[#ebe0c6]">
                 <motion.div className={`h-full rounded-full transition-colors duration-500 ${onFire ? 'bg-[#ffab00]' : 'bg-lime'}`} initial={false} animate={{ width: `${(session.passed / session.total) * 100}%` }} transition={{ type: 'spring', stiffness: 200, damping: 24 }}>
                   <span aria-hidden className="block h-full px-2.5 pt-1"><span className="block h-1.5 rounded-full bg-white/40" /></span>
                 </motion.div>
@@ -161,7 +167,7 @@ export default function LessonRunner({ run }: { run: Run }) {
           )}
         </div>
       </div>
-      {intro && run.kind === 'lesson' ? <div className={`${COLUMN} flex flex-1 flex-col`}><Intro lesson={run.lesson} onStart={() => { setIntro(false); window.scrollTo(0, 0); }} /></div> : current && (
+      {intro && run.kind === 'lesson' ? <div className={`${COLUMN} flex flex-1 flex-col`}><Intro lesson={run.lesson} onStart={() => { shout('go'); setIntro(false); window.scrollTo(0, 0); }} /></div> : current && (
         <>
           <div className={`${COLUMN} flex-1 px-5 pb-6`}>
             <motion.div key={`${turn}-${current.type}`} initial={{ opacity: 0, x: -32 }} animate={{ opacity: 1, x: shake ? [0, -9, 9, -6, 6, -2, 0] : 0 }} transition={{ duration: shake ? 0.4 : 0.22 }}>
@@ -189,7 +195,7 @@ export default function LessonRunner({ run }: { run: Run }) {
           <p className="mb-5 text-lg">ההתקדמות בשיעור הזה לא תישמר.</p>
           <div className="grid gap-3">
             <Button onClick={() => setLeaving(false)}>להמשיך ללמוד</Button>
-            <Button tone="quiet" onClick={() => go('')}>לצאת</Button>
+            <Button tone="quiet" onClick={exit}>לצאת</Button>
           </div>
         </Sheet>
       )}

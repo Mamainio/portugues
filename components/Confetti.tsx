@@ -2,7 +2,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 
-const COLORS = ['--color-mango', '--color-guava', '--color-coconut', '--color-sea', '--color-basalt'];
+const COLORS = ['--color-lime', '--color-navy', '--color-grape', '--color-aqua'];
 
 /** One burst when a lesson ends. Skipped for people who asked their device for less motion. */
 export default function Confetti() {

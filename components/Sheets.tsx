@@ -1,5 +1,5 @@
 'use client';
-import { CalendarDays, ChevronLeft, Download, Save, Upload, Volume2 } from 'lucide-react';
+import { CalendarDays, MessageCircle, ChevronLeft, Download, Save, Upload, Volume2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { exportBackup, parseBackup } from '@/lib/progress';
 import { dayKey } from '@/lib/srs';
@@ -58,6 +58,7 @@ export function SettingsSheet({ onClose, onOpen, audioOk }: { onClose: () => voi
     { id: 'trip', Icon: CalendarDays, title: 'תאריך ההגעה לריו', text: 'המונה שבראש המסך' },
     { id: 'backup', Icon: Save, title: 'גיבוי ושחזור', text: 'שמירת ההתקדמות לקובץ' },
   ] as const;
+  const { slang, setSlang } = useProgress();
   return (
     <Sheet title="הגדרות" onClose={onClose}>
       <ul className="divide-y-2 divide-foam">
@@ -70,6 +71,13 @@ export function SettingsSheet({ onClose, onOpen, audioOk }: { onClose: () => voi
             </button>
           </li>
         ))}
+        <li>
+          <button type="button" role="switch" aria-checked={slang} onClick={() => setSlang(!slang)} className="flex min-h-16 w-full items-center gap-4 py-3 text-start">
+            <MessageCircle size={24} aria-hidden />
+            <span className="flex-1"><span className="block text-lg font-semibold">מילות חוף</span><span className="text-stone">מילת סלנג בכל מעבר בין מסכים</span></span>
+            <span aria-hidden className={`flex h-7 w-12 items-center rounded-full p-1 ${slang ? 'justify-end bg-lime' : 'justify-start bg-[#cfbf97]'}`}><span className="size-5 rounded-full bg-white" /></span>
+          </button>
+        </li>
       </ul>
     </Sheet>
   );

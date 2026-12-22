@@ -18,7 +18,7 @@ function Choices({ options, portuguese, locked, onChange }: { options: string[];
     <div role="radiogroup" aria-label="תשובות" className="grid gap-3">
       {options.map(o => (
         <button key={o} type="button" role="radio" aria-checked={picked === o} disabled={locked} onClick={() => { buzz(); setPicked(o); onChange(o); }}
-          className={`raised min-h-15 rounded-2xl border-2 px-5 py-3 text-lg ${portuguese ? 'text-left' : 'text-start'} ${picked === o ? 'border-aqua bg-[#ddf4ff] font-semibold [--edge:#84cdf0]' : 'border-[#c9d5d6] bg-white [--edge:#c9d5d6]'}`}>
+          className={`raised min-h-15 rounded-2xl border-2 px-5 py-3 text-lg ${portuguese ? 'text-left' : 'text-start'} ${picked === o ? 'border-aqua bg-[#ddf4ff] font-semibold [--edge:#84cdf0]' : 'border-[#dccba0] bg-shell [--edge:#dccba0]'}`}>
           {portuguese ? <Pt>{o}</Pt> : o}
         </button>
       ))}
@@ -44,7 +44,7 @@ export default function ExerciseView({ exercise: e, locked, silent, onChange, on
             <SpeakButton slow active={playing === 'slow'} onClick={() => say(pt, true)} />
           </div>
         ) : reading || speaking ? (
-          <div dir="ltr" className="flex items-center gap-3 rounded-3xl border-2 border-[#c9d5d6] bg-white p-4">
+          <div dir="ltr" className="flex items-center gap-3 rounded-3xl border-2 border-[#dccba0] bg-shell p-4">
             <SpeakButton active={playing === 'normal'} onClick={() => say(pt)} />
             <SpeakButton slow active={playing === 'slow'} onClick={() => say(pt, true)} />
             <div><Pt className="text-2xl font-medium">{pt}</Pt></div>
@@ -58,7 +58,7 @@ export default function ExerciseView({ exercise: e, locked, silent, onChange, on
       {listening && e.mode === 'type' && (
         <input dir="ltr" lang="pt-BR" type="text" readOnly={locked} aria-label="מה שמעת, בפורטוגזית" placeholder="Escreva aqui" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
           onChange={ev => onChange(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter' && !ev.nativeEvent.isComposing) { ev.preventDefault(); ev.stopPropagation(); onEnter(); } }}
-          className="h-16 w-full rounded-2xl border-2 border-[#c9d5d6] bg-white px-5 text-xl focus:border-aqua" />
+          className="h-16 w-full rounded-2xl border-2 border-[#dccba0] bg-shell px-5 text-xl focus:border-aqua" />
       )}
       {speaking && <SpeakPractice text={pt} locked={locked} />}
       {speaking && !locked && <button type="button" onClick={() => onSkip('speaking')} className={SKIP}>לא יכול לדבר עכשיו</button>}

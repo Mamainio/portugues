@@ -1,4 +1,5 @@
 'use client';
+import { startMusic, stopMusic } from '@/utils/music';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useProgress } from '@/store/progress';
 import { stopActiveRecording, stopPlayback } from '@/utils/recorder';
@@ -41,4 +42,14 @@ export function useSpeech() {
   }), [voice]);
   useEffect(() => stopSpeaking, []);
   return { say, sayAsync, playing, failed };
+}
+
+/** Plays the background loop while this screen is open, if the learner turned it on. */
+export function useMusic(allowed = true, delay = 0) {
+  const on = useProgress(s => s.music) && allowed;
+  useEffect(() => {
+    if (!on) return;
+    const timer = setTimeout(() => void startMusic(), delay);
+    return () => { clearTimeout(timer); stopMusic(useProgress.getState().music ? 3.5 : 0.8); }; // slow when moving on, quick when switched off
+  }, [on, delay]);
 }

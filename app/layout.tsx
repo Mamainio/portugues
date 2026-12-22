@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'פורטוגזית', statusBarStyle: 'default' },
   robots: { index: false },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f2f7f7' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#e0f2fe' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

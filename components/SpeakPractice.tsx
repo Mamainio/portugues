@@ -84,14 +84,14 @@ export default function SpeakPractice({ text, locked = false }: { text: string; 
         <div className="relative size-28">
           {live && [0, 0.6, 1.2].map(d => <span key={d} aria-hidden className="spread absolute inset-0 rounded-full bg-aqua" style={{ animationDelay: `${d}s` }} />)}
           <button type="button" disabled={locked || mode === 'checking'} onClick={record} aria-label={hint}
-            className="raised-lg relative grid size-28 place-items-center rounded-full bg-aqua text-basalt [--edge:#1288bd] disabled:bg-[#dbe4e5] disabled:text-stone disabled:[--edge:#bccacb]">
+            className="raised-lg relative grid size-28 place-items-center rounded-full bg-aqua text-basalt [--edge:#1288bd] disabled:bg-[#ebe0c6] disabled:text-stone disabled:[--edge:#cfbf97]">
             {live ? <Square size={38} className="fill-current" aria-hidden /> : <Mic size={48} strokeWidth={2.25} aria-hidden />}
           </button>
         </div>
         <p aria-hidden className="mt-1 text-lg font-semibold">{hint}</p>
       </div>
       {url && !live && (
-        <div className="rounded-3xl border-2 border-[#c9d5d6] bg-white p-3">
+        <div className="rounded-3xl border-2 border-[#dccba0] bg-shell p-3">
           <div className="grid grid-cols-2 gap-3">
             <Button tone="quiet" disabled={locked || busy} aria-pressed={mode === 'brazil'} onClick={brazilian} className="px-2! text-base!">הקול הברזילאי 🇧🇷</Button>
             <Button tone="quiet" disabled={locked || busy} aria-pressed={mode === 'mine'} onClick={() => play(false)} className="px-2! text-base!">ההקלטה שלי 🎙️</Button>

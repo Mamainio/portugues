@@ -7,6 +7,7 @@ import { dayKey, dueIds, REVIEW_SIZE } from '@/lib/srs';
 import { useProgress } from '@/store/progress';
 import { go, useHash } from './hooks';
 import LearningPath from './LearningPath';
+import SlangBubble from './SlangBubble';
 import LessonRunner, { type Run } from './LessonRunner';
 
 function useReady() {
@@ -40,5 +41,5 @@ export default function App() {
   const run = useMemo(() => (ready && hash ? makeRun(hash) : null), [ready, hash]);
   useEffect(() => { if (ready && hash && !run) go(''); }, [ready, hash, run]);
   if (!ready) return <main className="grid min-h-dvh place-items-center text-stone" aria-busy="true">טוען</main>;
-  return <MotionConfig reducedMotion="user">{run ? <LessonRunner key={hash} run={run} /> : <LearningPath />}</MotionConfig>;
+  return <MotionConfig reducedMotion="user">{run ? <LessonRunner key={hash} run={run} /> : <LearningPath />}<SlangBubble /></MotionConfig>;
 }

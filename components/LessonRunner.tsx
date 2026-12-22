@@ -1,17 +1,21 @@
 'use client';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Mic, MicOff, Volume2, VolumeX, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getPhrase } from '@/data/lessons';
 import { buildLesson, buildReview } from '@/lib/exercises';
 import { currentStreak } from '@/lib/progress';
-import { isFinished, sessionXp, type Session } from '@/lib/session';
+import { COMBO_FROM, isFinished, sessionXp, type Session } from '@/lib/session';
 import { dayKey } from '@/lib/srs';
 import { useProgress } from '@/store/progress';
-import { useSession } from '@/store/session';
+import { useSession, type Quiet } from '@/store/session';
 import type { Lesson, Phrase } from '@/types';
-import { playFeedback } from '@/utils/sound';
+import { buzz } from '@/utils/haptics';
+import { playFanfare, playFeedback } from '@/utils/sound';
+import Confetti from './Confetti';
+import Feedback from './Feedback';
 import ExerciseView from './ExerciseView';
+import SpeakPractice from './SpeakPractice';
 import { go, useSpeech } from './hooks';
 import { Button, Pt, Sheet, SpeakButton } from './ui';
 
@@ -19,11 +23,15 @@ export type Run =
   | { kind: 'lesson'; lesson: Lesson; due: Phrase[]; pool: Phrase[]; timesDone: number }
   | { kind: 'review'; due: Phrase[]; pool: Phrase[] };
 
+// Brings the recording panel out from under the sticky button.
+const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
 const PAD = 'px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]';
 
 function Intro({ lesson, onStart }: { lesson: Lesson; onStart: () => void }) {
   const { say, playing } = useSpeech();
   const [active, setActive] = useState('');
+  const [practice, setPractice] = useState('');
   return (
     <>
       <div className="flex-1 px-5 pb-6">
@@ -31,13 +39,18 @@ function Intro({ lesson, onStart }: { lesson: Lesson; onStart: () => void }) {
         <p className="mt-3 text-lg">{lesson.tip}</p>
         <ul className="mt-6 divide-y-2 divide-foam">
           {lesson.phrases.map(p => (
-            <li key={p.id} dir="ltr" className="flex gap-4 py-4">
+            <li key={p.id} className="py-4">
+             <div dir="ltr" className="flex gap-4">
               <SpeakButton active={playing !== null && active === p.id} onClick={() => { setActive(p.id); say(p.pt); }} />
               <div className="min-w-0 flex-1">
                 <Pt className="text-xl font-semibold">{p.pt}</Pt>
                 <p dir="rtl" className="text-lg">{p.he}</p>
                 {p.note && <p dir="rtl" className="mt-1 text-stone">{p.note}</p>}
               </div>
+              <button type="button" aria-label={`תרגול בקול: ${p.he}`} aria-expanded={practice === p.id} onClick={() => setPractice(practice === p.id ? '' : p.id)}
+                className={`grid size-12 shrink-0 place-items-center rounded-2xl ${practice === p.id ? 'bg-aqua' : 'bg-[#ddf4ff] text-[#0b5a7d]'}`}><Mic size={22} aria-hidden /></button>
+             </div>
+             {practice === p.id && <div ref={reveal} className="mt-2 min-h-56 scroll-mb-28"><SpeakPractice text={p.pt} /></div>}
             </li>
           ))}
         </ul>
@@ -53,9 +66,11 @@ function Summary({ session, xp }: { session: Session; xp: number }) {
   const missed = session.missed.map(getPhrase).filter(p => p !== undefined);
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className={`flex min-h-dvh flex-col pt-16 ${PAD}`}>
+      <Confetti />
       <div className="flex-1">
-        <h1 lang="pt-BR" dir="ltr" className="text-right font-poster text-8xl leading-[.85] text-coconut">Muito bem!</h1>
+        <h1 lang="pt-BR" dir="ltr" className="text-right font-poster text-8xl leading-[.85] text-[#2f7a00]">Muito bem!</h1>
         <p className="mt-4 text-xl">קיבלת <bdi dir="ltr">{xp} XP</bdi>. {streak === 1 ? 'זה יום ראשון ברצף.' : `הרצף שלך: ${streak} ימים.`}</p>
+        {session.bestCombo >= COMBO_FROM && <p className="mt-2 text-xl">🔥 השיא שלך בשיעור: {session.bestCombo} תשובות ברצף.</p>}
         {missed.length ? (
           <>
             <h2 className="mt-8 text-lg font-semibold">יחזרו אליך מחר בחזרה היומית</h2>
@@ -71,7 +86,7 @@ function Summary({ session, xp }: { session: Session; xp: number }) {
 }
 
 export default function LessonRunner({ run }: { run: Run }) {
-  const { session, start, submit, advance, skipAudio, clear } = useSession();
+  const { session, quiet, start, submit, advance, toggleQuiet, clear } = useSession();
   const finish = useProgress(s => s.finish);
   const { say } = useSpeech();
   const [intro, setIntro] = useState(run.kind === 'lesson');
@@ -79,75 +94,93 @@ export default function LessonRunner({ run }: { run: Run }) {
   const [turn, setTurn] = useState(0); // remounts the exercise, so a repeated question starts empty
   const [leaving, setLeaving] = useState(false);
   const saved = useRef(false);
+  const later = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     start(run.kind === 'lesson' ? buildLesson(run.lesson.phrases, run.pool, run.due, run.timesDone) : buildReview(run.due, run.pool));
     window.scrollTo(0, 0);
-    return clear;
+    return () => { clearTimeout(later.current); clear(); };
   }, [run, start, clear]);
 
   const done = !!session && session.total > 0 && isFinished(session);
   useEffect(() => {
     if (!done || saved.current) return;
     saved.current = true;
+    if (!useSession.getState().quiet.audio) playFanfare();
+    buzz([30, 60, 30, 60, 80]);
     finish(session, run.kind === 'lesson' ? run.lesson.id : null);
   }, [done, session, finish, run]);
 
   const verdict = session?.verdict ?? null;
   const current = session?.queue[0];
 
-  const check = useCallback(() => {
-    if (!answer.trim()) return;
-    submit(answer);
+  const check = useCallback((value: string) => {
+    if (!value.trim()) return;
+    submit(value);
     const after = useSession.getState().session;
-    playFeedback(after?.verdict !== 'wrong');
+    if (value === 'again' && after?.queue[0].type === 'speak') return; // no "wrong" sound for wanting another try
+    const { audio: silent } = useSession.getState().quiet;
+    if (!silent) playFeedback(after?.verdict !== 'wrong');
+    if (after?.verdict === 'wrong') buzz([40, 50, 40]);
     const e = after?.queue[0];
     // Hearing the right answer after producing it ties the spelling to the sound.
-    if (e && !(e.type === 'choice' && e.direction === 'pt-he')) setTimeout(() => say(e.phrase.pt), 350);
-  }, [answer, submit, say]);
-  const next = useCallback(() => { setAnswer(''); setTurn(t => t + 1); advance(); window.scrollTo(0, 0); }, [advance]);
+    if (!silent && e && e.type !== 'speak' && !(e.type === 'choice' && e.direction === 'pt-he')) later.current = setTimeout(() => say(e.phrase.pt), 350);
+  }, [submit, say]);
+  const next = useCallback(() => { clearTimeout(later.current); setAnswer(''); setTurn(t => t + 1); advance(); window.scrollTo(0, 0); }, [advance]);
 
   if (!session) return null;
-  const shell = 'mx-auto flex min-h-dvh max-w-lg flex-col bg-mist';
-  if (done) return <main className={shell}><Summary session={session} xp={sessionXp(session)} /></main>;
+  const COLUMN = 'mx-auto w-full max-w-lg';
+  if (done) return <main className={`${COLUMN} bg-mist`}><Summary session={session} xp={sessionXp(session)} /></main>;
 
   const leave = () => (intro || (session.passed === 0 && !session.missed.length) ? go('') : setLeaving(true));
-  const wrong = verdict === 'wrong';
+  const flip = (what: Quiet) => { buzz(); setAnswer(''); toggleQuiet(what, run.pool); };
+  const onFire = session.combo >= COMBO_FROM;
+  const shake = verdict === 'wrong' && current?.type !== 'speak';
+  const mode = (what: Quiet, label: string, On: typeof Mic, Off: typeof Mic) => {
+    const Icon = quiet[what] ? Off : On;
+    return (
+      <button type="button" aria-pressed={quiet[what]} aria-label={label} title={label} disabled={!!verdict} onClick={() => flip(what)}
+        className={`grid size-11 shrink-0 place-items-center rounded-2xl ${quiet[what] ? 'bg-basalt text-white' : 'text-stone'}`}><Icon size={23} aria-hidden /></button>
+    );
+  };
   return (
-    <main className={shell}>
-      <div className="sticky top-0 z-10 flex items-center gap-3 bg-mist px-4 pb-4 pt-[max(.75rem,env(safe-area-inset-top))]">
-        <button type="button" onClick={leave} aria-label="יציאה מהשיעור" className="grid size-11 place-items-center rounded-full"><X size={26} aria-hidden /></button>
-        {!intro && (
-          <div role="progressbar" aria-label="התקדמות בשיעור" aria-valuemin={0} aria-valuemax={session.total} aria-valuenow={session.passed} className="h-4 flex-1 overflow-hidden rounded-full bg-foam">
-            <motion.div className="h-full rounded-full bg-coconut" initial={false} animate={{ width: `${(session.passed / session.total) * 100}%` }} />
-          </div>
-        )}
+    <main className="flex min-h-dvh flex-col bg-mist">
+      <div className="sticky top-0 z-10 bg-mist">
+        <div className={`${COLUMN} flex items-center gap-1 px-3 pb-3 pt-[max(.625rem,env(safe-area-inset-top))]`}>
+          <button type="button" onClick={leave} aria-label="יציאה מהשיעור" className="grid size-11 shrink-0 place-items-center rounded-full text-stone"><X size={28} strokeWidth={2.5} aria-hidden /></button>
+          {!intro && (
+            <>
+              <div role="progressbar" aria-label="התקדמות בשיעור" aria-valuemin={0} aria-valuemax={session.total} aria-valuenow={session.passed} className="me-1 h-5 flex-1 overflow-hidden rounded-full bg-[#dbe4e5]">
+                <motion.div className={`h-full rounded-full transition-colors duration-500 ${onFire ? 'bg-[#ffab00]' : 'bg-lime'}`} initial={false} animate={{ width: `${(session.passed / session.total) * 100}%` }} transition={{ type: 'spring', stiffness: 200, damping: 24 }}>
+                  <span aria-hidden className="block h-full px-2.5 pt-1"><span className="block h-1.5 rounded-full bg-white/40" /></span>
+                </motion.div>
+              </div>
+              {mode('audio', 'בלי שמע', Volume2, VolumeX)}
+              {mode('speaking', 'בלי דיבור', Mic, MicOff)}
+            </>
+          )}
+        </div>
       </div>
-      {intro && run.kind === 'lesson' ? <Intro lesson={run.lesson} onStart={() => { setIntro(false); window.scrollTo(0, 0); }} /> : current && (
+      {intro && run.kind === 'lesson' ? <div className={`${COLUMN} flex flex-1 flex-col`}><Intro lesson={run.lesson} onStart={() => { setIntro(false); window.scrollTo(0, 0); }} /></div> : current && (
         <>
-          <div className="flex-1 px-5 pb-6">
-            <motion.div key={`${turn}-${current.type}`} initial={{ opacity: 0, x: -32 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }}>
-              <ExerciseView exercise={current} locked={!!verdict} onChange={setAnswer} onEnter={check} onSkipAudio={() => { setAnswer(''); skipAudio(run.pool); }} />
+          <div className={`${COLUMN} flex-1 px-5 pb-6`}>
+            <motion.div key={`${turn}-${current.type}`} initial={{ opacity: 0, x: -32 }} animate={{ opacity: 1, x: shake ? [0, -9, 9, -6, 6, -2, 0] : 0 }} transition={{ duration: shake ? 0.4 : 0.22 }}>
+              <ExerciseView exercise={current} locked={!!verdict} silent={quiet.audio} onChange={setAnswer} onEnter={() => check(answer)} onSkip={flip} />
             </motion.div>
           </div>
-          <div className="sticky bottom-0">
-            <AnimatePresence mode="wait" initial={false}>
-              {verdict ? (
-                <motion.section key="feedback" role="status" initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                  className={`rounded-t-3xl pt-5 ${PAD} ${wrong ? 'bg-[#fbdfe5]' : 'bg-[#d3efdf]'}`}>
-                  <h2 className={`flex items-center gap-2 text-2xl font-bold ${wrong ? 'text-[#9d1f3f]' : 'text-[#0f5c37]'}`}>
-                    {wrong ? <X size={28} strokeWidth={3} aria-hidden /> : <Check size={28} strokeWidth={3} aria-hidden />}
-                    {wrong ? 'עוד לא. השאלה תחזור בסוף' : verdict === 'accents' ? 'נכון, רק שימו לב לסימנים' : 'נכון!'}
-                  </h2>
-                  <p dir="ltr" className="mt-3 text-left"><Pt className="text-xl font-semibold">{current.phrase.pt}</Pt></p>
-                  <p>{current.phrase.he}</p>
-                  {current.phrase.note && <p className="mt-2">{current.phrase.note}</p>}
-                  <Button autoFocus tone={wrong ? 'bad' : 'good'} className="mt-4 w-full" onClick={next}>המשך</Button>
-                </motion.section>
-              ) : (
-                <div key="check" className={`bg-mist pt-3 ${PAD}`}><Button className="w-full" disabled={!answer.trim()} onClick={check}>בדיקה</Button></div>
-              )}
-            </AnimatePresence>
+          <div className="sticky bottom-0 z-10 overflow-hidden">
+            {verdict ? <Feedback exercise={current} verdict={verdict} combo={session.combo} turn={turn} onNext={next} /> : (
+              <div className="border-t-2 border-foam bg-mist">
+                <div className={`${COLUMN} flex gap-3 pt-3 ${PAD}`}>
+                  {current.type === 'speak' ? (
+                    <>
+                      <Button tone="quiet" className="flex-1" onClick={() => check('again')}>עוד פעם</Button>
+                      <Button className="flex-1" onClick={() => check('good')}>יצא טוב</Button>
+                    </>
+                  ) : <Button className="w-full" disabled={!answer.trim()} onClick={() => check(answer)}>בדיקה</Button>}
+                </div>
+              </div>
+            )}
           </div>
         </>
       )}

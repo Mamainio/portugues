@@ -1,11 +1,13 @@
 import type { Lesson, Phrase, Unit } from '@/types';
 import { unit1 } from './units/unit1';
 import { unit2 } from './units/unit2';
+import { unit3 } from './units/unit3';
+import { unit4 } from './units/unit4';
 
 /** To add a unit: create data/units/unitN.ts, then add it here and remove its name from upcomingUnits. */
-export const units: Unit[] = [unit1, unit2];
+export const units: Unit[] = [unit1, unit2, unit3, unit4];
 
-export const upcomingUnits = ['התמצאות ותחבורה', 'מספרים וכסף', 'לינה', 'חוף ופוטוולי', 'סמול טוק וסלנג', 'בעיות ובריאות'];
+export const upcomingUnits = ['לינה', 'חוף ופוטוולי', 'סמול טוק וסלנג', 'בעיות ובריאות'];
 
 export const lessons: Lesson[] = units.flatMap(u => u.lessons);
 export const phrases: Phrase[] = lessons.flatMap(l => l.phrases);

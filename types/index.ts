@@ -12,14 +12,16 @@ export interface Phrase {
 }
 
 export interface Lesson { id: string; title: string; tip: string; phrases: Phrase[] }
-export type UnitColor = 'sea' | 'guava';
+export type UnitColor = 'sea' | 'guava' | 'acai' | 'dusk';
 export interface Unit { id: string; title: string; titlePt: string; color: UnitColor; lessons: Lesson[] }
 
 interface ExerciseBase { id: string; phrase: Phrase }
 export interface ChoiceExercise extends ExerciseBase { type: 'choice'; direction: 'pt-he' | 'he-pt'; options: string[] }
 export interface BuildExercise extends ExerciseBase { type: 'build'; bank: string[] }
 export interface ListenExercise extends ExerciseBase { type: 'listen'; mode: 'type' | 'build'; bank: string[] }
-export type Exercise = ChoiceExercise | BuildExercise | ListenExercise;
+/** Said aloud and rated by the learner: 'good' or 'again'. */
+export interface SpeakExercise extends ExerciseBase { type: 'speak' }
+export type Exercise = SpeakExercise | ChoiceExercise | BuildExercise | ListenExercise;
 
 /** SM-2 memory state of one phrase. Dates are local YYYY-MM-DD strings. */
 export interface ReviewState { ease: number; interval: number; reps: number; due: string }

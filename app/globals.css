@@ -7,8 +7,15 @@
   --color-mist: #f2f7f7;
   --color-sea: #0a6480;
   --color-guava: #c92f54;
+  --color-acai: #5b2a63;
+  --color-dusk: #a8480c;
   --color-coconut: #17794a;
   --color-mango: #ffb91f;
+  /* Bright game colors. They always carry dark text: white on them is too faint to read outdoors. */
+  --color-lime: #58cc02;
+  --color-aqua: #1cb0f6;
+  --color-flame: #ff9600;
+  --color-gold: #ffc800;
   --font-sans: var(--font-rubik), system-ui, sans-serif;
   --font-poster: var(--font-karantina), var(--font-rubik), sans-serif;
 }
@@ -17,4 +24,21 @@ html { background: var(--color-mist); color: var(--color-basalt); -webkit-tap-hi
 body { min-height: 100dvh; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
+/* Raised buttons: a thick lower edge that disappears as the button is pressed down onto it. */
+@utility raised {
+  box-shadow: 0 4px 0 var(--edge, #b9cfcc);
+  margin-bottom: 4px;
+  transition: translate 70ms, box-shadow 70ms;
+  /* `translate`, not `transform`, because the tile animations own `transform`. */
+  &:active:not(:disabled) { translate: 0 4px; box-shadow: 0 0 0 var(--edge, #b9cfcc); }
+}
+@utility raised-lg {
+  box-shadow: 0 6px 0 var(--edge);
+  transition: translate 70ms, box-shadow 70ms;
+  &:active:not(:disabled) { translate: 0 6px; box-shadow: 0 0 0 var(--edge); }
+}
+/* Rings that spread from the microphone while it listens. */
+@keyframes spread { from { transform: scale(1); opacity: .55; } to { transform: scale(1.75); opacity: 0; } }
+@utility spread { animation: spread 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .spread { animation: none; opacity: .35; transform: scale(1.2); } }
 :focus-visible { outline: 3px solid var(--color-mango); outline-offset: 3px; }

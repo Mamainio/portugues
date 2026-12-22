@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useProgress } from '@/store/progress';
+import { stopActiveRecording, stopPlayback } from '@/utils/recorder';
 import { audioStatus, speak, stopSpeaking, watchVoices } from '@/utils/tts';
 
 /** The screen lives in the URL hash, so the phone's back button works and one HTML file covers everything offline. */
@@ -26,11 +27,18 @@ export function useSpeech() {
   const [failed, setFailed] = useState(false);
   const turn = useRef(0);
   const say = useCallback((text: string, slow = false) => {
+    stopActiveRecording(); stopPlayback();
     const mine = ++turn.current;
     const done = () => { if (mine === turn.current) setPlaying(null); };
     setFailed(false); setPlaying(slow ? 'slow' : 'normal');
     speak(text, { slow, voice, onEnd: done, onError: () => { done(); setFailed(true); } });
   }, [voice]);
+  /** Resolves when the sentence ends. Some browsers forget to report that, so there is also a time limit. */
+  const sayAsync = useCallback((text: string) => new Promise<void>(ok => {
+    const limit = setTimeout(() => { stopSpeaking(); ok(); }, 5000 + text.length * 120);
+    const done = () => { clearTimeout(limit); ok(); };
+    speak(text, { voice, onEnd: done, onError: done });
+  }), [voice]);
   useEffect(() => stopSpeaking, []);
-  return { say, playing, failed };
+  return { say, sayAsync, playing, failed };
 }

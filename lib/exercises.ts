@@ -2,9 +2,11 @@ import { toTiles } from './answers';
 import type { Exercise, Phrase } from '@/types';
 
 export type Random = () => number;
+/** Questions before the speaking part. */
 export const LESSON_LENGTH = 8;
+export const SPEAKING_IN_LESSON = 2;
 export const MAX_REVIEWS_IN_LESSON = 2;
-type Kind = 'read' | 'listen' | 'produce';
+type Kind = 'read' | 'listen' | 'produce' | 'speak';
 const KINDS: Kind[] = ['read', 'listen', 'produce'];
 
 export function shuffle<T>(list: readonly T[], random: Random): T[] {
@@ -31,6 +33,7 @@ function wordBank(phrase: Phrase, pool: Phrase[], random: Random): string[] {
 
 export function makeExercise(phrase: Phrase, kind: Kind, pool: Phrase[], random: Random, id: string): Exercise {
   const length = toTiles(phrase.pt).length;
+  if (kind === 'speak') return { id, phrase, type: 'speak' };
   if (kind === 'listen') {
     return length <= 2
       ? { id, phrase, type: 'listen', mode: 'type', bank: [] }
@@ -42,7 +45,7 @@ export function makeExercise(phrase: Phrase, kind: Kind, pool: Phrase[], random:
   return { id, phrase, type: 'choice', direction, options: shuffle([phrase, ...distractors(phrase, pool, 3, random)].map(p => p[side]), random) };
 }
 
-/** Eight questions: every phrase once, then harder repeats, with due reviews from older lessons taking the last places. */
+/** Eight questions (every phrase once, then harder repeats or due reviews), and then two phrases to say aloud. */
 export function buildLesson(own: Phrase[], pool: Phrase[], due: Phrase[], timesDone: number, random: Random = Math.random): Exercise[] {
   const ownIds = new Set(own.map(p => p.id));
   const reviews = due.filter(p => !ownIds.has(p.id)).slice(0, MAX_REVIEWS_IN_LESSON);
@@ -55,13 +58,21 @@ export function buildLesson(own: Phrase[], pool: Phrase[], due: Phrase[], timesD
   }
   const repeats = shuffle(plan.filter(x => x.kind !== 'produce'), random).map(x => ({ phrase: x.phrase, kind: 'produce' as Kind }));
   const tail = [...repeats.slice(0, Math.max(0, LESSON_LENGTH - own.length - reviews.length)), ...reviews.map((phrase, i) => ({ phrase, kind: KINDS[(i + 1) % 3] }))];
-  return [...plan, ...tail].slice(0, LESSON_LENGTH).map((x, i) => makeExercise(x.phrase, x.kind, pool, random, `q${i}`));
+  // Full sentences are the most useful to say, and repeating the lesson moves on to other ones.
+  const sayable = [...own].sort((a, b) => Number(canBuild(b)) - Number(canBuild(a)));
+  const speaking = Array.from({ length: SPEAKING_IN_LESSON }, (_, i) => ({ phrase: sayable[(timesDone * SPEAKING_IN_LESSON + i) % sayable.length], kind: 'speak' as Kind }));
+  return [...[...plan, ...tail].slice(0, LESSON_LENGTH), ...speaking].map((x, i) => makeExercise(x.phrase, x.kind, pool, random, `q${i}`));
 }
 
 export function buildReview(due: Phrase[], pool: Phrase[], random: Random = Math.random): Exercise[] {
-  return due.map((p, i) => makeExercise(p, KINDS[Math.floor(random() * 3)], pool, random, `r${i}`));
+  const kinds: Kind[] = [...KINDS, 'speak'];
+  return due.map((p, i) => makeExercise(p, kinds[Math.floor(random() * kinds.length)], pool, random, `r${i}`));
 }
 
 /** For a learner who cannot listen right now: the same phrase, without audio. */
 export const withoutAudio = (e: Exercise, pool: Phrase[], random: Random = Math.random): Exercise =>
   e.type === 'listen' ? makeExercise(e.phrase, 'produce', pool, random, e.id) : e;
+
+/** For a learner who cannot talk right now. */
+export const withoutSpeaking = (e: Exercise, pool: Phrase[], random: Random = Math.random): Exercise =>
+  e.type === 'speak' ? makeExercise(e.phrase, 'produce', pool, random, e.id) : e;

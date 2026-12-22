@@ -1,15 +1,18 @@
 'use client';
 import { Turtle, Volume2, X } from 'lucide-react';
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { buzz } from '@/utils/haptics';
+import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 
+const OFF = 'disabled:bg-[#dbe4e5] disabled:text-stone disabled:[--edge:#bccacb]';
 const TONES = {
-  main: 'bg-basalt text-white disabled:bg-foam disabled:text-stone',
-  good: 'bg-coconut text-white',
-  bad: 'bg-guava text-white',
-  quiet: 'bg-foam text-basalt',
+  main: `bg-lime text-basalt [--edge:#429a02] ${OFF}`,
+  blue: `bg-aqua text-basalt [--edge:#1288bd] ${OFF}`,
+  bad: 'bg-guava text-white [--edge:#8c1c38]',
+  soft: 'bg-[#ff8a8a] text-basalt [--edge:#d96464]',
+  quiet: `border-2 border-[#c9d5d6] bg-white text-basalt [--edge:#c9d5d6] ${OFF} aria-pressed:border-aqua aria-pressed:bg-[#ddf4ff] aria-pressed:[--edge:#84cdf0]`,
 };
-export function Button({ tone = 'main', className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: keyof typeof TONES }) {
-  return <button type="button" className={`min-h-13 rounded-2xl px-6 py-3 text-lg font-medium transition-transform active:scale-[.98] disabled:active:scale-100 ${TONES[tone]} ${className}`} {...rest} />;
+export function Button({ tone = 'main', className = '', onClick, ...rest }: ComponentProps<'button'> & { tone?: keyof typeof TONES }) {
+  return <button type="button" onClick={e => { buzz(); onClick?.(e); }} className={`raised min-h-13 rounded-2xl px-6 py-3 text-lg font-bold ${TONES[tone]} ${className}`} {...rest} />;
 }
 
 /** Portuguese text always runs left to right and is announced with Brazilian pronunciation. */
@@ -21,7 +24,7 @@ export function SpeakButton({ slow, active, onClick, large }: { slow?: boolean; 
   const Icon = slow ? Turtle : Volume2;
   return (
     <button type="button" onClick={onClick} aria-label={slow ? 'השמעה איטית' : 'השמעה'}
-      className={`grid shrink-0 place-items-center rounded-full transition-colors ${large ? 'size-24' : 'size-12'} ${active ? 'bg-mango text-basalt' : slow ? 'bg-foam text-basalt' : 'bg-sea text-white'}`}>
+      className={`raised grid shrink-0 place-items-center ${large ? 'size-26 rounded-[2rem]' : 'size-12 rounded-2xl'} ${active ? 'bg-gold text-basalt [--edge:#d19f00]' : slow ? 'bg-[#ddf4ff] text-[#0b5a7d] [--edge:#a9dcf3]' : 'bg-aqua text-basalt [--edge:#1288bd]'}`}>
       <Icon size={large ? 40 : 22} aria-hidden />
     </button>
   );

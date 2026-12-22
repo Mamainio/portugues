@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { lessons, phrases, phrasesUpTo } from '@/data/lessons';
 import { acceptedAnswers, checkPortuguese, toTiles } from '@/lib/answers';
-import { buildLesson, buildReview, withoutAudio } from '@/lib/exercises';
+import { buildLesson, buildReview, withoutAudio, withoutSpeaking } from '@/lib/exercises';
+import { matchWords } from '@/lib/pronounce';
 import { currentStreak, emptyProgress, exportBackup, finishSession, isUnlocked, parseBackup } from '@/lib/progress';
 import { advance, grade, isFinished, startSession, submit } from '@/lib/session';
-import { addDays, dueIds, review } from '@/lib/srs';
+import { addDays, daysBetween, dueIds, review } from '@/lib/srs';
 import { pickVoice } from '@/utils/tts';
 import type { Exercise } from '@/types';
 
 const seeded = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-const right = (e: Exercise) => (e.type === 'choice' && e.direction === 'pt-he' ? e.phrase.he : e.phrase.pt);
+const right = (e: Exercise) => (e.type === 'speak' ? 'good' : e.type === 'choice' && e.direction === 'pt-he' ? e.phrase.he : e.phrase.pt);
 
 describe('content', () => {
   it('has unique ids and translations', () => {
@@ -20,15 +21,19 @@ describe('content', () => {
 });
 
 describe('exercises', () => {
-  it('builds a solvable 8-question lesson with all three types, on every repeat', () => {
+  it('builds a solvable lesson of 8 questions and 2 speaking ones, on every repeat', () => {
     for (const l of lessons) for (let times = 0; times < 6; times++) {
       const pool = phrasesUpTo(l.id);
       const qs = buildLesson(l.phrases, pool, phrases.slice(0, 5), times, seeded(times + 7));
-      expect(qs).toHaveLength(8);
-      expect(new Set(qs.map(q => q.type)), `${l.id} #${times}`).toEqual(new Set(['choice', 'build', 'listen']));
-      for (const q of [...qs, ...qs.map(x => withoutAudio(x, pool, seeded(3)))]) {
+      expect(qs).toHaveLength(10);
+      expect(qs.slice(8).map(q => q.type)).toEqual(['speak', 'speak']);
+      expect(qs[8].phrase.id).not.toBe(qs[9].phrase.id);
+      expect(qs.map(x => withoutSpeaking(x, pool, seeded(4))).some(q => q.type === 'speak')).toBe(false);
+      expect(new Set(qs.map(q => q.type)), `${l.id} #${times}`).toEqual(new Set(['choice', 'build', 'listen', 'speak']));
+      for (const q of [...qs, ...qs.map(x => withoutAudio(withoutSpeaking(x, pool, seeded(4)), pool, seeded(3)))]) {
         expect(grade(q, right(q))).toBe('correct');
         if (q.type === 'choice') { expect(new Set(q.options).size).toBe(4); expect(q.options).toContain(right(q)); }
+        else if (q.type === 'speak') continue;
         else if (q.type === 'build' || q.mode === 'build') {
           const bank = [...q.bank];
           for (const w of toTiles(q.phrase.pt)) { const i = bank.indexOf(w); expect(i).toBeGreaterThanOrEqual(0); bank.splice(i, 1); }
@@ -73,9 +78,46 @@ describe('session', () => {
     expect(s.passed).toBe(0);
     let steps = 0;
     while (!isFinished(s)) { s = advance(submit(s, right(s.queue[0]))); steps++; }
-    expect(steps).toBe(8);
-    expect(s.passed).toBe(8);
+    expect(steps).toBe(10);
+    expect(s.passed).toBe(10);
     expect(s.missed).toEqual([first.phrase.id]);
+  });
+});
+
+describe('speaking', () => {
+  const speak = (id: string): Exercise => ({ id, phrase: phrases[0], type: 'speak' });
+  it('returns "again" to the end and to tomorrow, without breaking the combo', () => {
+    let s = advance(submit(startSession([speak('a'), speak('b')]), 'good'));
+    s = advance(submit(s, 'again'));
+    expect([s.combo, s.passed, s.queue.length, s.missed]).toEqual([1, 1, 1, ['oi']]);
+    expect(isFinished(advance(submit(s, 'good')))).toBe(true);
+  });
+  const heard = (t: string, h: string) => matchWords(t, h).filter(w => w.heard).map(w => w.word).join(' ');
+  it('marks recognized words, including numbers written as digits', () => {
+    expect(heard('Eu quero um café, por favor', 'eu quero cafe por favor')).toBe('eu quero café por favor');
+    expect(heard('Tudo bem?', '')).toBe('');
+    expect(heard('Vinte e cinco', '25')).toBe('vinte e cinco');
+    expect(heard('Um, dois, três', '123')).toBe('um dois três');
+    expect(heard('São trinta reais', 'são R$ 30')).toBe('são trinta reais');
+    expect(heard('São três horas', 'são 3h')).toBe('são três horas');
+    expect(heard('Mil', '1.000')).toBe('mil');
+  });
+});
+
+describe('combo and countdown', () => {
+  it('counts answers in a row, resets on a miss and keeps the best', () => {
+    let s = startSession(buildLesson(lessons[0].phrases, phrasesUpTo(lessons[0].id), [], 0, seeded(9)));
+    for (let i = 0; i < 3; i++) s = advance(submit(s, right(s.queue[0])));
+    expect(s.combo).toBe(3);
+    s = advance(submit(s, 'nope'));
+    s = advance(submit(s, right(s.queue[0])));
+    expect([s.combo, s.bestCombo]).toEqual([1, 3]);
+  });
+  it('counts days across a year, a leap day and a clock change', () => {
+    expect(daysBetween('2027-12-30', '2028-01-02')).toBe(3);
+    expect(daysBetween('2028-02-28', '2028-03-01')).toBe(2);
+    expect(daysBetween('2027-03-20', '2027-04-01')).toBe(12);
+    expect(daysBetween('2027-01-02', '2027-01-01')).toBe(-1);
   });
 });
 

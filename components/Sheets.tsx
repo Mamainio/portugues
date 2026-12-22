@@ -1,5 +1,5 @@
 'use client';
-import { Download, Upload } from 'lucide-react';
+import { CalendarDays, ChevronLeft, Download, Save, Upload, Volume2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { exportBackup, parseBackup } from '@/lib/progress';
 import { dayKey } from '@/lib/srs';
@@ -48,6 +48,46 @@ export function AudioSheet({ onClose }: { onClose: () => void }) {
         </ul>
         <p className="mt-2">שמות התפריטים משתנים קצת בין גרסאות. אם אין צליל באייפון, בדקו שמתג ההשתקה כבוי.</p>
       </details>
+    </Sheet>
+  );
+}
+
+export function SettingsSheet({ onClose, onOpen, audioOk }: { onClose: () => void; onOpen: (s: 'audio' | 'backup' | 'trip') => void; audioOk: boolean }) {
+  const rows = [
+    { id: 'audio', Icon: Volume2, title: 'בדיקת שמע', text: audioOk ? 'השמעה ובחירת קול' : 'חסר קול ברזילאי במכשיר' },
+    { id: 'trip', Icon: CalendarDays, title: 'תאריך ההגעה לריו', text: 'המונה שבראש המסך' },
+    { id: 'backup', Icon: Save, title: 'גיבוי ושחזור', text: 'שמירת ההתקדמות לקובץ' },
+  ] as const;
+  return (
+    <Sheet title="הגדרות" onClose={onClose}>
+      <ul className="divide-y-2 divide-foam">
+        {rows.map(({ id, Icon, title, text }) => (
+          <li key={id}>
+            <button type="button" onClick={() => onOpen(id)} className="flex min-h-16 w-full items-center gap-4 py-3 text-start">
+              <Icon size={24} aria-hidden />
+              <span className="flex-1"><span className="block text-lg font-semibold">{title}</span><span className={id === 'audio' && !audioOk ? 'text-guava' : 'text-stone'}>{text}</span></span>
+              <ChevronLeft size={22} className="text-stone" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
+  );
+}
+
+export function TripSheet({ onClose }: { onClose: () => void }) {
+  const { tripDate, setTripDate } = useProgress();
+  const [value, setValue] = useState(tripDate ?? '');
+  return (
+    <Sheet title="מתי מגיעים לריו?" onClose={onClose}>
+      <label className="block">
+        <span className="mb-2 block">התאריך נשמר רק במכשיר הזה.</span>
+        <input type="date" value={value} onChange={e => setValue(e.target.value)} className="h-14 w-full rounded-xl bg-foam px-4 text-lg" />
+      </label>
+      <div className="mt-5 grid gap-3">
+        <Button disabled={!value} onClick={() => { setTripDate(value); onClose(); }}>שמירת התאריך</Button>
+        {tripDate && <Button tone="quiet" onClick={() => { setTripDate(null); onClose(); }}>הסרת המונה</Button>}
+      </div>
     </Sheet>
   );
 }

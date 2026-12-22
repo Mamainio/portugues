@@ -16,7 +16,7 @@ export function checkPortuguese(answer: string, accepted: string[]): Verdict {
 
 export const acceptedAnswers = (p: Phrase) => [p.pt, ...(p.alts ?? [])];
 
-const KEEP_CAPITAL = new Set(['Israel', 'Dani']);
+const KEEP_CAPITAL = new Set(['Israel', 'Dani', 'Ipanema', 'Copacabana', 'Uber']);
 /** Splits a sentence into word tiles, without punctuation or a capital that gives away the first word. */
 export function toTiles(sentence: string): string[] {
   return sentence.replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).map(w => (KEEP_CAPITAL.has(w) ? w : w.toLowerCase()));

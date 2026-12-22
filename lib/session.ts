@@ -1,0 +1,43 @@
+import { acceptedAnswers, checkPortuguese, type Verdict } from './answers';
+import type { Exercise } from '@/types';
+
+export interface Session {
+  /** The first item is the current question. */
+  queue: Exercise[];
+  total: number;
+  passed: number;
+  /** Phrase ids answered wrong at least once. */
+  missed: string[];
+  practiced: string[];
+  verdict: Verdict | null;
+}
+
+export const startSession = (exercises: Exercise[]): Session => ({
+  queue: exercises, total: exercises.length, passed: 0, missed: [], practiced: [...new Set(exercises.map(e => e.phrase.id))], verdict: null,
+});
+
+export function grade(e: Exercise, answer: string): Verdict {
+  if (e.type === 'choice') return answer === (e.direction === 'pt-he' ? e.phrase.he : e.phrase.pt) ? 'correct' : 'wrong';
+  // In a listening exercise only what was actually said counts.
+  return checkPortuguese(answer, e.type === 'listen' ? [e.phrase.pt] : acceptedAnswers(e.phrase));
+}
+
+export function submit(s: Session, answer: string): Session {
+  const current = s.queue[0];
+  if (!current || s.verdict) return s; // ignores a double tap
+  const verdict = grade(current, answer);
+  const id = current.phrase.id;
+  return { ...s, verdict, missed: verdict === 'wrong' && !s.missed.includes(id) ? [...s.missed, id] : s.missed };
+}
+
+/** A wrong question goes to the back of the queue, so the lesson ends only when everything was answered. */
+export function advance(s: Session): Session {
+  if (!s.verdict) return s;
+  const [current, ...rest] = s.queue;
+  return s.verdict === 'wrong'
+    ? { ...s, queue: [...rest, current], verdict: null }
+    : { ...s, queue: rest, passed: s.passed + 1, verdict: null };
+}
+
+export const isFinished = (s: Session) => s.queue.length === 0;
+export const sessionXp = (s: Session) => 10 + s.practiced.filter(id => !s.missed.includes(id)).length;

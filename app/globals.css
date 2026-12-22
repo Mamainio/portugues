@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-basalt: #17262b;
+  --color-stone: #51646b;
+  --color-foam: #dcebe9;
+  --color-mist: #f2f7f7;
+  --color-sea: #0a6480;
+  --color-guava: #c92f54;
+  --color-coconut: #17794a;
+  --color-mango: #ffb91f;
+  --font-sans: var(--font-rubik), system-ui, sans-serif;
+  --font-poster: var(--font-karantina), var(--font-rubik), sans-serif;
+}
+
+html { background: var(--color-mist); color: var(--color-basalt); -webkit-tap-highlight-color: transparent; }
+body { min-height: 100dvh; }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--color-mango); outline-offset: 3px; }
